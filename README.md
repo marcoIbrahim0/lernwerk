@@ -1,12 +1,12 @@
 <p align="center"><img src="assets/logo.svg" alt="Lernwerk" width="360"></p>
 
-<p align="center"><b>A skill that turns your chat into a German tutor.</b><br>Lernwerk is an agent skill with a study tracker behind it: your tutor reads and writes your progress, so every conversation picks up where the last one stopped.<br>An optional page adds extras for you: five practice exercises, spaced repetition, error tracking and an exam estimate. Works at any level.</p>
+<p align="center"><b>A Claude skill that gives your German practice a memory.</b><br>It keeps your words, grammar topics, phrases, mistakes and Goethe exam-part scores in a database, so each chat starts with what is due and ends by saving everything in one write, instead of starting from scratch.<br>A small page lets you practice the same data on your own: five exercises, spaced repetition and an exam estimate. Works at any level.</p>
 
 <p align="center"><img src="assets/screenshots/practice-home.png" alt="Practice tab with exercise, focus and size filters" width="560"></p>
 
 ## Main use: the skill
 
-Lernwerk is a skill first: [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.md) tells an AI model how to run German tutoring sessions. It is agent-first. The data lives in plain database documents with a written [spec](docs/SPEC.md), and an AI tutor chat is the main way to use it:
+Lernwerk is a skill first: [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.md) tells Claude (or another model) how to run German practice against your own data. The data lives in plain database documents with a written [spec](docs/SPEC.md), and a chat with the skill is the main way to use it:
 
 - It reads what is due and drills it in conversation: words, grammar, phrases, speaking topics and exam parts.
 - It writes everything back in one batch: scores, review dates, mistakes and exam results, so the next chat knows exactly where you are.
