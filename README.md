@@ -1,17 +1,27 @@
 <p align="center"><img src="assets/logo.svg" alt="Lernwerk" width="360"></p>
 
-<p align="center">A German study tracker that your AI tutor can read and write.<br>Five practice exercises, spaced repetition, error tracking and an exam estimate in one small page. Works at any level.</p>
+<p align="center"><b>A German study tracker built to be used with an AI agent.</b><br>Your tutor chat reads and writes your progress, so every conversation picks up where the last one stopped.<br>The page adds extras for you: five practice exercises, spaced repetition, error tracking and an exam estimate. Works at any level.</p>
 
 <p align="center"><img src="assets/screenshots/practice-home.png" alt="Practice tab with exercise, focus and size filters" width="560"></p>
 
-## What it does
+## Main use: your AI tutor
+
+Lernwerk is agent-first. The data lives in plain database documents with a written [spec](docs/SPEC.md), and an AI tutor chat is the main way to use it:
+
+- It reads what is due and drills it in conversation: words, grammar, phrases, speaking topics and exam parts.
+- It writes everything back in one batch: scores, review dates, mistakes and exam results, so the next chat knows exactly where you are.
+- It adds every word you ask about, completes words you added with only the German word, and fixes typos.
+- It costs few tokens: about 700 tokens of instructions per session, and it queries only what is due.
+
+## Extras for you
+
+The page is the optional side of the project, for when you want to practice by yourself, on your phone or at a desk. It always shows the same state as the tutor chat.
 
 - **Practice.** Five exercises: flashcards, multiple choice, type it, articles and plural, and listening. Choose what to practice with focus filters (due, weakest, new, mistakes, not seen lately, random) and a round size. Everything is graded and scheduled with spaced repetition.
-- **Words.** Every word with a score ring, its recent history, error tags and next review date. Filter them by type (noun, verb, adjective and so on) and by gender, and add your own words with the form at the top. A switch decides how: fill in everything yourself, or save just the German word and let your tutor complete the meaning, type, article and plural (and fix typos) the next time it opens your list. When you ask your tutor what a word means, it adds the word for you. A new word starts with no history, a score of 50 and is due today.
-- **Skills.** Your exam details (name, level, date, test center, registration deadline, weights, notes) that you can edit in the page, plus weak grammar topics, speaking topics, phrase counts, scored exercises per exam part and an exam estimate.
-- **Cards that follow the tab.** The four summary cards change with the tab: due and weak spots on Practice, vocabulary stats on Words, exam readiness on Skills, streak and accuracy on Progress.
+- **Words.** Every word with a score ring, its recent history, error tags and next review date. Filter by type and gender, and add your own words. A switch decides how: fill in everything yourself, or save just the German word and let your tutor complete the meaning, type, article and plural the next time it opens your list.
+- **Skills.** Your exam details (name, level, date, test center, registration deadline, weights, notes) that you can edit in the page, plus weak grammar topics, speaking topics, scored exercises per exam part and an exam estimate.
 - **Progress.** Mistake patterns, article accuracy, session accuracy and a CSV export.
-- **Built for an AI tutor.** All data lives in plain documents with a written [spec](docs/SPEC.md). A tutor chat reads what is due, drills it in conversation, and writes the results back in one batch. The page and the chat always show the same state.
+- **Cards that follow the tab.** The four summary cards change with the tab.
 
 | Words | Skills | Progress |
 |---|---|---|
