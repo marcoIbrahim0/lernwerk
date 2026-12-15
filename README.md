@@ -1,12 +1,12 @@
 <p align="center"><img src="assets/logo.svg" alt="Lernwerk" width="360"></p>
 
-<p align="center"><b>A German study tracker built to be used with an AI agent.</b><br>Your tutor chat reads and writes your progress, so every conversation picks up where the last one stopped.<br>The page adds extras for you: five practice exercises, spaced repetition, error tracking and an exam estimate. Works at any level.</p>
+<p align="center"><b>An AI skill that turns your chat into a German tutor.</b><br>Lernwerk is an agent skill with a study tracker behind it: your tutor reads and writes your progress, so every conversation picks up where the last one stopped.<br>An optional page adds extras for you: five practice exercises, spaced repetition, error tracking and an exam estimate. Works at any level.</p>
 
 <p align="center"><img src="assets/screenshots/practice-home.png" alt="Practice tab with exercise, focus and size filters" width="560"></p>
 
-## Main use: your AI tutor
+## Main use: the skill
 
-Lernwerk is agent-first. The data lives in plain database documents with a written [spec](docs/SPEC.md), and an AI tutor chat is the main way to use it:
+Lernwerk is a skill first: [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.md) tells an AI model how to run German tutoring sessions. It is agent-first. The data lives in plain database documents with a written [spec](docs/SPEC.md), and an AI tutor chat is the main way to use it:
 
 - It reads what is due and drills it in conversation: words, grammar, phrases, speaking topics and exam parts.
 - It writes everything back in one batch: scores, review dates, mistakes and exam results, so the next chat knows exactly where you are.
@@ -62,7 +62,8 @@ The exam estimate averages your scored exercises per part. Its default weights f
 ## Repository layout
 
 ```
-app/index.html        the page for a Claude artifact
+skill/                the lernwerk-tutor skill (SKILL.md and a zipped .skill for upload)
+app/index.html        the optional practice page for a Claude artifact
 demo/index.html       development build for tests and screenshots (not a user option)
 demo/adapter.js       browser-storage stand-in for the artifact runtime
 data/seed.json        sample starter data (generic grammar and phrases)
