@@ -51,6 +51,13 @@ To host the demo, open the repository on GitHub, go to **Settings > Pages**, cho
 4. Start a tutoring chat and say: "Read meta/guide and meta/plan, then drill what is due." When you finish, say "Fertig" and the tutor saves everything in one write.
 5. Practice on your phone in the page, and let the tutor complete any word you added with only the German word (turn off the "I'll enter the details myself" switch when adding).
 
+## Use the tutor skill
+
+The folder [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.md) is a ready-made skill that tells an AI model how to run a session: read `meta/guide` and `meta/plan`, drill what is due, add words you ask about, and save once at the end. It is a single `SKILL.md`, and [`skill/lernwerk-tutor.skill`](skill/lernwerk-tutor.skill) is the same skill zipped for upload.
+
+- **Claude:** download `lernwerk-tutor.skill` and add it under Settings > Capabilities > Skills (or copy the folder into your skills directory). Your Claude chat also needs access to your Lernwerk artifact so it can read and write the database.
+- **Other AI models:** paste `SKILL.md` into the model's system prompt or custom instructions. The model needs tools that can read, query and write the documents described in [docs/SPEC.md](docs/SPEC.md). The data is plain documents, so you can keep them in any store your agent can reach.
+
 ## Built to be cheap for agents
 
 A tutor needs about 700 tokens of instructions (`meta/guide`) plus `meta/plan` to run a session. Field lists and exam rules live in two separate small documents that are opened only when needed. The start recipe queries only what is due, with limits, and the end recipe is one batched write. See [docs/SPEC.md](docs/SPEC.md).
