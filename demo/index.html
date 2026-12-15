@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernwerk demo</title>
+<meta name="claude:search" content="A German study tracker for any level, with four tabs. Practice runs flashcards for the words and phrases due today with article quizzes and spoken pronunciation. Words lists every word with its score and next review date. Skills shows an estimated exam result from Lesen, Hören, Schreiben and Sprechen scores, weak grammar topics and recent mistakes. Progress shows mistake patterns and session accuracy. Also called a spaced repetition flashcard app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Lernwerk. One dark world: near-black base, flag red and gold as the only accents.
+   Layout: one narrow column, brand header, segmented tabs, summary cards first, detail below. */
+:root{--bg:#0e0e10;--card:#16161a;--raise:#1e1e24;--ink:#f3f1ea;--muted:#9c9ca4;--line:#2a2a31;--gold:#ffcc00;--red:#e8302b;--accent:var(--gold);--on-accent:#141416;--low:#ff6b5f;--mid:#f2a33a;--high:#4fc58a;--display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;--font:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:6px;z-index:5;background:linear-gradient(#050506 0 2px,var(--red) 2px 4px,var(--gold) 4px 6px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.brand svg{width:48px;height:48px;flex:none}
+.brand h1{margin:0;font:800 1.7rem/1.05 var(--display);letter-spacing:-.02em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:.85rem}
+.pill{margin-left:auto;padding:3px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap}
+h2{margin:28px 0 10px;font:700 1.1rem/1.2 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.tabs{display:flex;gap:2px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;transition:color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{padding:11px 16px;border:1px solid var(--line);border-radius:9px;background:var(--raise);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,transform .05s}
+.btn:hover{border-color:#44444d}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-accent)}
+.btn:disabled{opacity:.55;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media (min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{position:relative;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stat .ico{position:absolute;top:12px;right:12px;color:var(--muted)}
+.tab .ico{width:18px;height:18px}
+.stat b{display:block;font:800 2rem/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:2px;color:var(--ink);font-size:.85rem;font-weight:600}
+.stat small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.9rem}
+.status{color:var(--muted);font-size:.9rem;min-height:1.3em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;margin-bottom:12px}
+.q{font:800 2rem/1.15 var(--display);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;margin:6px 0 14px}
+.ans{font:800 1.9rem/1.2 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.ans small{display:block;font:400 .95rem/1.4 var(--font);letter-spacing:0;color:var(--muted);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row .btn{flex:1 1 90px}
+.art .btn{font-size:1.1rem}
+.btn.right{background:var(--high);border-color:var(--high);color:#06140d}
+.btn.wrong{background:var(--low);border-color:var(--low);color:#2a0905}
+.btn.right:disabled,.btn.wrong:disabled{opacity:1}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts .btn{text-align:left}
+.tform{display:flex;gap:8px;margin-top:12px}
+.tform input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:1.05rem}
+.tform input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.tform input:disabled{opacity:.7}
+.fb{margin-top:14px}
+.fbhead{font-weight:700;margin-bottom:6px}
+.fbhead.ok{color:var(--high)}.fbhead.mid{color:var(--mid)}.fbhead.bad{color:var(--low)}
+.setup .frow{margin-top:12px}
+.setup .frow+.note{margin:6px 0 0}
+.setup .row{margin-top:18px}
+.prog{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on-accent)}
+.g-ok{border-color:var(--high)}.g-hint{border-color:var(--mid)}.g-miss{border-color:var(--low)}
+.w{display:grid;grid-template-columns:1fr auto;gap:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.w .t{font-weight:600;overflow-wrap:anywhere}
+.w .m{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.w .sc{grid-row:1 / span 2;grid-column:2;align-self:center;position:relative;isolation:isolate;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font:700 .85rem var(--display);font-variant-numeric:tabular-nums;background:conic-gradient(var(--c,var(--muted)) calc(var(--p,0)*1%),var(--line) 0)}
+.w .sc::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card);z-index:-1}
+.bar{display:none}
+.meta{grid-column:1 / span 2;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:4px}
+.due{color:var(--gold);font-weight:700}
+.spk{background:none;border:0;color:var(--gold);font:inherit;font-weight:600;cursor:pointer;padding:0 0 0 8px}
+.hb{display:grid;grid-template-columns:7.5em 1fr 2.4em;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.hb .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.hb .track i{display:block;height:100%;background:var(--gold)}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding:8px 0 0;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.col i{display:block;width:100%;max-width:34px;background:var(--gold);border-radius:4px 4px 0 0;margin-top:2px}
+.lbls{display:flex;gap:6px;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lbls span{flex:1;text-align:center;min-width:0}
+.foot{display:none}
+.exam{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:6px}
+.exam dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px;font-size:.92rem}
+.exam dt{color:var(--muted)}
+.exam dd{margin:0;overflow-wrap:anywhere}
+.exam .warn{color:var(--mid);font-weight:600}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+@media (max-width:520px){.form{grid-template-columns:1fr}}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.form .wide{grid-column:1 / -1}
+.form input,.form textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+.form textarea{min-height:76px;resize:vertical}
+.form input:focus-visible,.form textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.form select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+.form select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.addbox{margin-bottom:12px}
+.form .sw{flex-direction:row;align-items:center;gap:10px;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border-radius:12px;background:var(--line);border:1px solid #3a3a42;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw input:checked{background:var(--gold);border-color:var(--gold)}
+.sw input:checked::after{transform:translateX(18px);background:var(--on-accent)}
+.sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pend{color:var(--mid)}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.frow b{width:4.6em;color:var(--muted);font-size:.8rem;font-weight:600}
+.chip:disabled{opacity:.4;cursor:default}
+.chip small{color:var(--muted);margin-left:4px}
+.chip[aria-pressed="true"] small{color:inherit}
+.ok{color:var(--high);font-size:.9rem;margin:0 0 8px}
+.err{color:var(--low);font-size:.9rem;margin:0 0 8px}
+.err:empty,.ok:empty{display:none}
+details.note summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="lw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26262d"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient><radialGradient id="lw-glow" cx=".3" cy=".18" r=".7"><stop offset="0" stop-color="#ffcc00" stop-opacity=".22"/><stop offset="1" stop-color="#ffcc00" stop-opacity="0"/></radialGradient><linearGradient id="lw-k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a54"/><stop offset="1" stop-color="#1d1d22"/></linearGradient><linearGradient id="lw-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5e"/><stop offset="1" stop-color="#b3201b"/></linearGradient><linearGradient id="lw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe56a"/><stop offset="1" stop-color="#f2a900"/></linearGradient><linearGradient id="lw-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="lw-sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feOffset dy="4" result="b"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="1.5" y="1.5" width="125" height="125" rx="30" fill="url(#lw-bg)"/><rect x="1.5" y="1.5" width="125" height="125" rx="30" fill="url(#lw-glow)"/><rect x="2.5" y="2.5" width="123" height="123" rx="29" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="1.5"/><g filter="url(#lw-sh)"><g transform="rotate(-17 64 104)"><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-k)"/><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-sheen)"/><rect x="37.6" y="27.6" width="52.8" height="72.8" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".16"/></g><g transform="rotate(17 64 104)"><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-r)"/><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-sheen)"/><rect x="37.6" y="27.6" width="52.8" height="72.8" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".28"/></g><g><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-g)"/><rect x="37" y="27" width="54" height="74" rx="10" fill="url(#lw-sheen)"/><rect x="37.6" y="27.6" width="52.8" height="72.8" rx="9.5" fill="none" stroke="#fff" stroke-opacity=".5"/><path d="M52 44H62V76H80V86H52Z" fill="#fff" fill-opacity=".45" transform="translate(1 1.4)" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linejoin="round"/><path d="M52 44H62V76H80V86H52Z" fill="#1a1204" stroke="#1a1204" stroke-width="3" stroke-linejoin="round"/></g></g></svg>
+<div><h1>Lernwerk</h1><p>German study tracker for you and your AI tutor</p></div><span class="pill" id="lvl" hidden></span></header>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="stats" id="stats"></div>
+
+<section id="v-practice" aria-label="Practice"></section>
+<section id="v-words" aria-label="Words" hidden></section>
+<section id="v-skills" aria-label="Skills" hidden></section>
+<section id="v-progress" aria-label="Progress" hidden></section>
+<p class="status" id="status" role="status">Loading words…</p>
+<details class="note" style="margin-top:24px"><summary>About this demo</summary><p>Your progress is saved in this browser only (localStorage). The Claude-chat sync described in the README needs the artifact version in <code>app/</code>.</p><p><button class="btn" type="button" onclick="if(confirm('Delete all demo progress in this browser?'))__lernwerkReset()">Reset demo data</button></p></details>
+</main>
+
+<script>window.__SEED__={
+ "words": [
+  {
+   "id": "haus",
+   "w": "Haus",
+   "art": "das",
+   "pl": "die Häuser",
+   "m": "house",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "stadt",
+   "w": "Stadt",
+   "art": "die",
+   "pl": "die Städte",
+   "m": "city, town",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "freund",
+   "w": "Freund",
+   "art": "der",
+   "pl": "die Freunde",
+   "m": "friend",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "arbeit",
+   "w": "Arbeit",
+   "art": "die",
+   "pl": "",
+   "m": "work, job",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "woche",
+   "w": "Woche",
+   "art": "die",
+   "pl": "die Wochen",
+   "m": "week",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "wohnung",
+   "w": "Wohnung",
+   "art": "die",
+   "pl": "die Wohnungen",
+   "m": "apartment",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "bahnhof",
+   "w": "Bahnhof",
+   "art": "der",
+   "pl": "die Bahnhöfe",
+   "m": "train station",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "termin",
+   "w": "Termin",
+   "art": "der",
+   "pl": "die Termine",
+   "m": "appointment",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "kuchen",
+   "w": "Kuchen",
+   "art": "der",
+   "pl": "die Kuchen",
+   "m": "cake",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "schluessel",
+   "w": "Schlüssel",
+   "art": "der",
+   "pl": "die Schlüssel",
+   "m": "key",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "fenster",
+   "w": "Fenster",
+   "art": "das",
+   "pl": "die Fenster",
+   "m": "window",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "noun"
+  },
+  {
+   "id": "gesund",
+   "w": "gesund",
+   "art": "",
+   "pl": "",
+   "m": "healthy",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "adjective"
+  },
+  {
+   "id": "anrufen",
+   "w": "anrufen",
+   "art": "",
+   "pl": "",
+   "m": "to call (phone), separable: ruft an",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "verb"
+  },
+  {
+   "id": "abholen",
+   "w": "abholen",
+   "art": "",
+   "pl": "",
+   "m": "to pick up, separable: holt ab",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "verb"
+  },
+  {
+   "id": "vergessen",
+   "w": "vergessen",
+   "art": "",
+   "pl": "",
+   "m": "to forget: vergisst, vergaß",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "verb"
+  },
+  {
+   "id": "pünktlich",
+   "w": "pünktlich",
+   "art": "",
+   "pl": "",
+   "m": "on time",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "adjective"
+  },
+  {
+   "id": "leider",
+   "w": "leider",
+   "art": "",
+   "pl": "",
+   "m": "unfortunately",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "adverb"
+  },
+  {
+   "id": "einladen",
+   "w": "einladen",
+   "art": "",
+   "pl": "",
+   "m": "to invite, separable: lädt ein",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "verb"
+  },
+  {
+   "id": "bestellen",
+   "w": "bestellen",
+   "art": "",
+   "pl": "",
+   "m": "to order",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "verb"
+  },
+  {
+   "id": "später",
+   "w": "später",
+   "art": "",
+   "pl": "",
+   "m": "later",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "note": "",
+   "score": 50,
+   "ah": "",
+   "e": "",
+   "iv": 0,
+   "due": "",
+   "pos": "adverb"
+  }
+ ],
+ "grammar": [
+  {
+   "id": "adj-endungen",
+   "t": "Adjektivendungen",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "artikel-genus",
+   "t": "Artikel und Genus (der/die/das)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "dativ-mit",
+   "t": "Dativ (mit, in einer, bei)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "es-gibt-akk",
+   "t": "es gibt + Akkusativ",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "futur-werden",
+   "t": "Futur mit werden (nicht würde)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "hoeflich-moechte",
+   "t": "Höfliche Bitten (möchte, könnte, würde)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "imperativ",
+   "t": "Imperativ",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "komparativ",
+   "t": "Komparativ und Superlativ",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "konj-praesens",
+   "t": "Präsens: er/sie-Form",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "meinung-v2",
+   "t": "Meinung: Ich glaube/denke + normaler Satz",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "modalverben",
+   "t": "Modalverben (können, müssen, wollen, dürfen)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "nebensatz-dass-wenn",
+   "t": "Nebensätze mit dass und wenn",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "negation",
+   "t": "Negation (nicht und kein)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "perfekt-aux",
+   "t": "Perfekt: sein vs haben",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "plural",
+   "t": "Pluralformen",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "possessivartikel",
+   "t": "Possessivartikel (mein, dein, sein)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "praep-ort",
+   "t": "Präpositionen: zu Hause, nach Hause, in die Kirche",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "praep-weg",
+   "t": "Wegbeschreibung: an ... vorbei, durch, bis zu, gegenüber von",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "praet-starke",
+   "t": "Präteritum starker Verben (fahren: fuhr)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "praeteritum-sein-haben",
+   "t": "Präteritum von sein und haben (war, hatte)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "reflexive-verben",
+   "t": "Reflexive Verben (sich freuen)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "temporale-praep",
+   "t": "Zeitangaben (um, am, im, vor, nach)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "trennbare-verben",
+   "t": "Trennbare Verben (aufstehen, anrufen)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "verb2-hauptsatz",
+   "t": "Verbposition im Hauptsatz (Verb an Position 2, Inversion)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "vokalwechsel",
+   "t": "Verben mit Vokalwechsel (empfehlen, versprechen)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "wechselpraep",
+   "t": "Wechselpräpositionen (in, an, auf: Akkusativ oder Dativ)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "weil-satz",
+   "t": "Nebensatz mit weil (Verb am Ende)",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "zu-inf",
+   "t": "zu + Infinitiv",
+   "lvl": "A2",
+   "note": "",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  }
+ ],
+ "phrases": [
+  {
+   "de": "Leider kann ich nicht kommen, weil ich arbeiten muss.",
+   "en": "Unfortunately I can't come because I have to work.",
+   "fn": "absagen",
+   "use": "schreiben",
+   "id": "absagen-leider",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Liebe Anna, / Lieber Tom,",
+   "en": "Dear Anna, / Dear Tom, (letter or message opening)",
+   "fn": "begruessen",
+   "use": "schreiben",
+   "id": "anrede",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich möchte einen Termin vereinbaren.",
+   "en": "I would like to make an appointment.",
+   "fn": "gesundheit",
+   "use": "both",
+   "id": "arzt-termin",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich arbeite als Softwareentwickler.",
+   "en": "I work as a software developer.",
+   "fn": "vorstellen",
+   "use": "sprechen",
+   "id": "beruf",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich hätte gern einen Kaffee, bitte.",
+   "en": "I would like a coffee, please.",
+   "fn": "bestellen",
+   "use": "sprechen",
+   "id": "bestellen-kaffee",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Bis bald!",
+   "en": "See you soon!",
+   "fn": "abschied",
+   "use": "both",
+   "id": "bis-bald",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Vielen Dank für deine Einladung.",
+   "en": "Thank you very much for your invitation.",
+   "fn": "danken",
+   "use": "schreiben",
+   "id": "danke-einladung",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich möchte dich zu meiner Party einladen.",
+   "en": "I would like to invite you to my party.",
+   "fn": "einladen",
+   "use": "schreiben",
+   "id": "einladen-party",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich komme aus Spanien und wohne in Hamburg.",
+   "en": "I come from Spain and live in Hamburg.",
+   "fn": "vorstellen",
+   "use": "sprechen",
+   "id": "herkunft",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich habe seit gestern Kopfschmerzen.",
+   "en": "I have had a headache since yesterday.",
+   "fn": "gesundheit",
+   "use": "both",
+   "id": "kopfschmerzen",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Könnten Sie bitte langsamer sprechen?",
+   "en": "Could you speak more slowly, please?",
+   "fn": "nachfragen",
+   "use": "sprechen",
+   "id": "langsamer",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Hast du Lust, am Samstag ins Kino zu gehen?",
+   "en": "Do you feel like going to the cinema on Saturday?",
+   "fn": "vorschlagen",
+   "use": "both",
+   "id": "lust-kino",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich finde das gut, weil es praktisch ist.",
+   "en": "I think that's good because it's practical.",
+   "fn": "meinung",
+   "use": "sprechen",
+   "id": "meinung-weil",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Ich habe das nicht verstanden.",
+   "en": "I did not understand that.",
+   "fn": "nachfragen",
+   "use": "sprechen",
+   "id": "nicht-verstanden",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Der Termin passt mir leider nicht. Geht es auch am Montag?",
+   "en": "That appointment doesn't suit me. Is Monday possible too?",
+   "fn": "termin",
+   "use": "both",
+   "id": "termin-aendern",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Können wir uns am Samstag um 18 Uhr treffen?",
+   "en": "Can we meet on Saturday at 6 pm?",
+   "fn": "termin",
+   "use": "both",
+   "id": "treffen-samstag",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Viele Grüße",
+   "en": "Best wishes (message closing)",
+   "fn": "abschied",
+   "use": "schreiben",
+   "id": "viele-gruesse",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Was bedeutet das Wort …?",
+   "en": "What does the word … mean?",
+   "fn": "nachfragen",
+   "use": "sprechen",
+   "id": "was-bedeutet",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Entschuldigung, wo ist der Bahnhof?",
+   "en": "Excuse me, where is the train station?",
+   "fn": "weg",
+   "use": "sprechen",
+   "id": "weg-bahnhof",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Wie geht es dir? Mir geht es gut, danke.",
+   "en": "How are you? I'm fine, thanks.",
+   "fn": "begruessen",
+   "use": "sprechen",
+   "id": "wie-geht",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Wie sagt man … auf Deutsch?",
+   "en": "How do you say … in German?",
+   "fn": "nachfragen",
+   "use": "sprechen",
+   "id": "wie-sagt-man",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Wie wäre es am Sonntag?",
+   "en": "How about Sunday?",
+   "fn": "vorschlagen",
+   "use": "sprechen",
+   "id": "wie-waere",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Entschuldigung, können Sie das bitte wiederholen?",
+   "en": "Sorry, can you repeat that, please?",
+   "fn": "nachfragen",
+   "use": "sprechen",
+   "id": "wiederholen",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Es tut mir leid, dass ich zu spät bin.",
+   "en": "I'm sorry that I'm late.",
+   "fn": "entschuldigen",
+   "use": "both",
+   "id": "zu-spaet",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "de": "Das finde ich auch.",
+   "en": "I think so too.",
+   "fn": "zustimmen",
+   "use": "sprechen",
+   "id": "zustimmen",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  }
+ ],
+ "topics": [
+  {
+   "id": "arbeit",
+   "t": "Meine Arbeit",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "arzt",
+   "t": "Beim Arzt",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "einkaufen",
+   "t": "Einkaufen",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "essen",
+   "t": "Mein Lieblingsessen",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "familie",
+   "t": "Meine Familie",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "hobbys",
+   "t": "Meine Hobbys",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "nach-der-arbeit",
+   "t": "Nach der Arbeit",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "planen",
+   "t": "Etwas gemeinsam planen",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "tagesablauf",
+   "t": "Mein Tagesablauf",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "urlaub",
+   "t": "Urlaub und Reisen",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "wochenende",
+   "t": "Mein Wochenende",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  },
+  {
+   "id": "wohnen",
+   "t": "Wo ich wohne",
+   "de": "",
+   "en": "",
+   "st": "empty",
+   "h": "",
+   "n": 0,
+   "last": "",
+   "score": 50,
+   "iv": 0,
+   "e": "",
+   "due": ""
+  }
+ ],
+ "plan": {
+  "target": "",
+  "exam_date": "",
+  "center": "",
+  "reg_deadline": "",
+  "focus": [
+   "grammar",
+   "words",
+   "topics",
+   "phrases"
+  ],
+  "skills": {},
+  "parts": {},
+  "last": {
+   "date": "",
+   "sum": "Demo data. Practice a round to see your scores move.",
+   "next": "Start a practice round"
+  },
+  "level": "",
+  "weights": {
+   "written": 0.75,
+   "oral": 0.25,
+   "pass": 60
+  }
+ }
+};</script>
+<script>
+/* Lernwerk demo adapter: gives the page the same claude.use("db" | "tts" | "downloads")
+   interface it gets inside a Claude artifact, backed by localStorage and the browser's speech engine. */
+(function () {
+  "use strict";
+  var KEY = "lernwerk:v1";
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  function fresh() {
+    var seed = window.__SEED__, t = today(), s = {};
+    ["words", "grammar", "phrases", "topics"].forEach(function (c) {
+      s[c] = {};
+      seed[c].forEach(function (o) {
+        var x = Object.assign({}, o); delete x.id;
+        if (!x.due) x.due = t;
+        if (!x.last) x.last = t;
+        s[c][o.id] = x;
+      });
+    });
+    s.meta = { plan: seed.plan };
+    s.sessions = {}; s.evals = {}; s.mistakes = {};
+    return s;
+  }
+  var state;
+  try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+  if (!state) state = fresh();
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var listeners = [];
+  function notify(col) { listeners.slice().forEach(function (l) { if (l.col === col) l.fire(); }); }
+  function snapOf(col) {
+    var items = state[col] || {};
+    return {
+      metadata: { fromCache: false },
+      docs: Object.keys(items).map(function (id) {
+        return { id: id, exists: true, data: function () { return Object.freeze(Object.assign({}, items[id])); } };
+      })
+    };
+  }
+  function split(path) { var i = path.lastIndexOf("/"); return [path.slice(0, i), path.slice(i + 1)]; }
+
+  var db = {
+    collection: function (col) {
+      return {
+        get: function () { return Promise.resolve(snapOf(col)); },
+        onSnapshot: function (ok) {
+          var l = { col: col, fire: function () { ok(snapOf(col)); } };
+          listeners.push(l); setTimeout(l.fire, 0);
+          return function () { listeners = listeners.filter(function (x) { return x !== l; }); };
+        }
+      };
+    },
+    doc: function (path) {
+      var p = split(path), col = p[0], id = p[1];
+      function snap() {
+        var v = (state[col] || {})[id];
+        return { exists: v !== undefined, id: id, data: function () { return Object.freeze(Object.assign({}, v)); } };
+      }
+      return {
+        get: function () { return Promise.resolve(snap()); },
+        onSnapshot: function (ok) {
+          var l = { col: col, fire: function () { ok(snap()); } };
+          listeners.push(l); setTimeout(l.fire, 0);
+          return function () { listeners = listeners.filter(function (x) { return x !== l; }); };
+        },
+        set: function (obj) { (state[col] = state[col] || {})[id] = Object.assign({}, obj); persist(); notify(col); return Promise.resolve(); },
+        update: function (obj) { var c = (state[col] = state[col] || {}); c[id] = Object.assign({}, c[id], obj); persist(); notify(col); return Promise.resolve(); }
+      };
+    }
+  };
+
+  var tts = typeof speechSynthesis !== "undefined" ? {
+    speak: function (text, opt) {
+      return new Promise(function (res) {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = (opt && opt.language === "de") ? "de-DE" : ((opt && opt.language) || "de-DE");
+        u.onend = res; u.onerror = res;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      });
+    }
+  } : null;
+
+  var downloads = {
+    save: function (f) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([f.data], { type: "text/plain" }));
+      a.download = f.filename; document.body.appendChild(a); a.click(); a.remove();
+      return Promise.resolve();
+    }
+  };
+
+  window.claude = { use: function (name) { return Promise.resolve(name === "db" ? db : name === "tts" ? tts : name === "downloads" ? downloads : null); } };
+  window.__lernwerkReset = function () { localStorage.removeItem(KEY); location.reload(); };
+  window.__lernwerkExport = function () { return JSON.stringify(state, null, 2); };
+})();
+
+</script>
+<script>
+(function(){
+"use strict";
+var VAL={"✓":1,"~":0.5,"✗":0};
+var TAGS=["gender","case","word order","preposition","conjugation","vocab","spelling","other"];
+var words=[],phrases=[],topics=[],grammar=[],evals=[],mistakes=[],plan={},sessions=[],db=null,tts=null,dl=null,tab="practice";
+var X={open:false,err:""},A={open:false,msg:""},F={pos:"",gen:""};
+var POS=[["pending","Needs details"],["noun","Noun"],["verb","Verb"],["adjective","Adjective"],["adverb","Adverb"],["preposition","Preposition"],["conjunction","Conjunction"],["phrase","Phrase"],["other","Other"]];
+var GEN=[["der","Masculine (der)"],["die","Feminine (die)"],["das","Neuter (das)"]];
+function posOf(e){return e.pos||(e.art?"noun":e.todo?"pending":"other");}
+var EX=[["flash","Flashcards","See the English, recall the German, then grade yourself."],
+["choice","Multiple choice","Pick the English meaning. Counts as half credit: you recognise the word but do not produce it."],
+["type","Type it","See the English and type the German. Small typos earn half credit."],
+["article","Articles and plural","Nouns only: pick der, die or das, then type the plural."],
+["listen","Listening","Hear the German and type what you hear."]];
+var FOC=[["due","Due"],["weak","Weakest"],["new","New"],["miss","Mistakes"],["old","Not seen lately"],["rand","Random"]];
+var SIZES=[5,10,20];
+var S={ex:"flash",focus:"due",size:10};
+try{var sv=JSON.parse(localStorage.getItem("lernwerk:practice")||"null");
+  if(sv){if(EX.some(function(x){return x[0]===sv.ex;}))S.ex=sv.ex;if(FOC.some(function(x){return x[0]===sv.focus;}))S.focus=sv.focus;if(SIZES.indexOf(sv.size)>=0)S.size=sv.size;}}catch(e){}
+function saveS(){try{localStorage.setItem("lernwerk:practice",JSON.stringify(S));}catch(e){}}
+var P={queue:[],ex:"flash",i:0,revealed:false,pick:null,missOpen:false,tags:[],res:{ok:0,hint:0,miss:0},active:false,done:false,fb:null,typed:"",step:0,opts:null};
+
+function pad(n){return n<10?"0"+n:""+n;}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function today(){return iso(new Date());}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d);}
+function daysBetween(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);}
+function score(h){h=(h||"").slice(-6);var n=0,s=0,i;for(i=0;i<h.length;i++){n+=(i+1)*(VAL[h[i]]||0);s+=i+1;}return Math.round(100*(n+1)/(s+2));}
+function nextIv(iv,r){iv=iv||0;if(r==="✓")return Math.min(60,Math.max(1,iv)*2);if(r==="~")return Math.max(1,iv);return 1;}
+function sc(e){return score(e.h);}
+function isDue(e){return !e.todo&&(e.due||"")<=today();}
+function el(tag,props){var x=document.createElement(tag),k,i,c;
+  if(props){for(k in props){if(k==="class")x.className=props[k];else if(k==="text")x.textContent=props[k];else if(k.slice(0,2)==="on")x.addEventListener(k.slice(2),props[k]);else x.setAttribute(k,props[k]);}}
+  for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;if(Array.isArray(c))c.forEach(function(y){if(y!=null)x.append(y);});else x.append(c);}
+  return x;}
+function color(v){return v>=70?"var(--high)":v>=40?"var(--mid)":"var(--low)";}
+function label(e){return (e.art?e.art+" ":"")+e.w;}
+function status(t){document.getElementById("status").textContent=t||"";}
+function speak(e){if(!tts)return;tts.speak(label(e).replace(/\s*\(.*?\)/g,""),{language:"de"}).catch(function(){});}
+function spkBtn(e){return tts?el("button",{class:"spk",type:"button","aria-label":"Speak "+e.w,onclick:function(){speak(e);}},"Speak"):null;}
+
+/* data */
+function data(d){var o=Object.assign({},d.data());o.id=d.id;return o;}
+function save(path,obj,kind){
+  if(!db)return Promise.reject();
+  var r=db.doc(path);
+  return (kind==="set"?r.set(obj):r.update(obj)).catch(function(){status("Could not save. Check your connection and try again.");throw 0;});
+}
+function record(e,r,tags){
+  var h=((e.h||"")+r).slice(-6),iv=nextIv(e.iv,r),t=today(),up={h:h,n:(e.n||0)+1,last:t,score:score(h),iv:iv,due:addDays(t,iv)};
+  var miss=[];
+  if(r==="✗")miss=tags.slice();
+  if(P.pick!==null&&e.art){up.ah=((e.ah||"")+(P.pick===e.art?"✓":"✗")).slice(-6);if(P.pick!==e.art&&miss.indexOf("gender")<0&&r==="✗")miss.push("gender");}
+  if(miss.length)up.e=(e.e?e.e.split(",").filter(Boolean):[]).concat(miss).slice(-12).join(",");
+  P.res[r==="✓"?"ok":r==="~"?"hint":"miss"]++;
+  return save((e.kind==="phrases"?"phrases/":"words/")+e.id,up);
+}
+function advance(){
+  P.i++;P.revealed=false;P.pick=null;P.missOpen=false;P.tags=[];
+  if(P.i>=P.queue.length)finish();else{prep();render();}
+}
+function commit(e,r,tags){return record(e,r,tags).then(advance).catch(function(){});}
+function answer(e,r,tags,fb){
+  if(P.fb)return;
+  fb.r=r;P.fb=fb;
+  record(e,r,tags).catch(function(){});
+  render();
+}
+function exName(k){var x=EX.filter(function(y){return y[0]===k;})[0];return x?x[1]:k;}
+function focName(k){var x=FOC.filter(function(y){return y[0]===k;})[0];return x?x[1]:k;}
+function finish(){
+  P.done=true;P.active=false;
+  var n=P.res.ok+P.res.hint+P.res.miss;
+  if(n&&db){var d=new Date(),id="s-"+iso(d).replace(/-/g,"")+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+    save("sessions/"+id,{date:iso(d),ok:P.res.ok,hint:P.res.hint,miss:P.res.miss,by:"page",focus:exName(P.ex)+" · "+focName(P.focus)},"set").catch(function(){});}
+  render();
+}
+/* practice selection */
+function items(){return words.concat(phrases).filter(function(e){return !e.todo;});}
+function bare(x){return String(x||"").replace(/\s*\([^)]*\)/g,"").replace(/\s+/g," ").trim();}
+function shuffle(a){a=a.slice();var i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function errN(e){return (e.e||"").split(",").filter(Boolean).length;}
+function byScore(a,b){return sc(a)-sc(b);}
+function pool(f){
+  var l=items();
+  if(f==="due")return l.filter(isDue).sort(byScore);
+  if(f==="weak")return l.filter(function(e){return (e.n||0)>0;}).sort(byScore);
+  if(f==="new")return shuffle(l.filter(function(e){return !(e.n>0);}));
+  if(f==="miss")return l.filter(function(e){return errN(e)>0;}).sort(function(a,b){return errN(b)-errN(a)||sc(a)-sc(b);});
+  if(f==="old")return l.filter(function(e){return (e.n||0)>0;}).sort(function(a,b){var x=a.last||"",y=b.last||"";return x<y?-1:x>y?1:sc(a)-sc(b);});
+  return shuffle(l);
+}
+function distinctMeanings(){var u={};items().forEach(function(e){if(e.m)u[e.m]=1;});return Object.keys(u).length;}
+function elig(x,e){
+  var w=bare(e.w);
+  if(x==="choice")return !!e.m&&distinctMeanings()>=4;
+  if(x==="type")return !!e.m&&w.length>0&&w.length<=40;
+  if(x==="article")return e.kind==="words"&&!!e.art;
+  if(x==="listen")return !!tts&&w.length>0&&w.length<=70;
+  return true;
+}
+function exAvail(x){return items().some(function(e){return elig(x,e);});}
+function counts(){var c={};FOC.forEach(function(f){c[f[0]]=pool(f[0]).filter(function(e){return elig(S.ex,e);}).length;});return c;}
+function effFocus(c){if(c[S.focus]>0)return S.focus;var i;for(i=0;i<FOC.length;i++)if(c[FOC[i][0]]>0)return FOC[i][0];return "";}
+function startRound(){
+  if(!exAvail(S.ex))S.ex="flash";
+  var f=effFocus(counts());if(!f)return;
+  var list=pool(f).filter(function(e){return elig(S.ex,e);}).slice(0,S.size);
+  if(!list.length)return;
+  P={queue:list,ex:S.ex,focus:f,i:0,revealed:false,pick:null,missOpen:false,tags:[],res:{ok:0,hint:0,miss:0},active:true,done:false,fb:null,typed:"",step:0,opts:null};
+  prep();render();
+}
+function prep(){
+  var e=P.queue[P.i];P.fb=null;P.typed="";P.step=0;P.opts=null;
+  if(e&&P.ex==="choice"){
+    var seen={},d=[];seen[e.m]=1;
+    var same=items().filter(function(x){return x!==e&&x.kind===e.kind&&x.m;}),other=items().filter(function(x){return x!==e&&x.kind!==e.kind&&x.m;});
+    shuffle(same).concat(shuffle(other)).forEach(function(x){if(d.length<3&&!seen[x.m]){seen[x.m]=1;d.push(x.m);}});
+    P.opts=shuffle(d.concat([e.m]));
+  }
+}
+/* typing helpers */
+function fold(x){return String(x||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[.,!?;:"'`´’…]/g,"").replace(/\s+/g," ").trim();}
+function lev(a,b){var m=a.length,n=b.length,p=[],i,j,c,t;if(!m)return n;if(!n)return m;
+  for(j=0;j<=n;j++)p[j]=j;
+  for(i=1;i<=m;i++){t=p[0];p[0]=i;for(j=1;j<=n;j++){c=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,t+(a[i-1]===b[j-1]?0:1));t=c;}}
+  return p[n];}
+function allow(len){return len<4?0:len<8?1:len<16?2:3;}
+function gradeTyped(e,typed){
+  var exp=fold(bare(e.w)),t=String(typed||"").trim().replace(/\s+/g," "),ta="",m=e.art?t.match(/^(der|die|das)\s+(.+)$/i):null;
+  if(m){ta=m[1].toLowerCase();t=m[2];}
+  var got=fold(t),d=lev(got,exp),artBad=!!ta&&ta!==e.art,cap=e.art&&t&&t.charAt(0)===t.charAt(0).toLowerCase()&&t.charAt(0)!==t.charAt(0).toUpperCase();
+  if(!got)return null;
+  if(d===0&&!artBad)return {r:"✓",head:"Correct",line:cap?"Nouns start with a capital letter.":"",tags:[]};
+  if(d===0&&artBad)return {r:"~",head:"Right word, wrong article",line:"It is "+e.art+" "+bare(e.w)+".",tags:[]};
+  if(d<=allow(exp.length))return {r:"~",head:"Almost",line:"You typed: "+typed.trim(),tags:[]};
+  return {r:"✗",head:"Not quite",line:"You typed: "+typed.trim(),tags:[d<=3?"spelling":"vocab"]};
+}
+function gradePlural(e,typed){
+  var ok=bare(e.pl).split(/[\/,]/).map(function(x){return fold(x.replace(/^\s*die\s+/i,""));}).filter(Boolean),t=fold(String(typed||"").replace(/^\s*die\s+/i,""));
+  return ok.indexOf(t)>=0;
+}
+
+/* views */
+function renderTabs(){
+  var box=document.getElementById("tabs");box.replaceChildren();
+  [["practice","Practice"],["words","Words"],["skills","Skills"],["progress","Progress"]].forEach(function(t){
+    box.appendChild(el("button",{class:"tab",role:"tab",type:"button","aria-selected":String(tab===t[0]),onclick:function(){tab=t[0];render();}},icon(t[0]),el("span",{text:t[1]})));});
+}
+var ICON={
+  practice:["M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z","M8 3h8","M9 12.5h6"],
+  words:["M5 4.5A1.5 1.5 0 0 1 6.5 3H18v14H7a2 2 0 0 0-2 2z","M5 19a2 2 0 0 0 2 2h11v-4"],
+  skills:["M5 20V11","M12 20V4","M19 20v-6"],
+  progress:["M3 17l6-6 4 4 8-8","M15 7h6v6"],
+  due:["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M12 7.5V12l3 2"],
+  weak:["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M12 8v5","M12 16.5v.01"],
+  exam:["M2.5 9L12 4.5 21.5 9 12 13.5z","M6.5 11.5v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.5"],
+  check:["M5 12.5l4.5 4.5L19 7"],
+  plus:["M12 5v14","M5 12h14"],
+  cal:["M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z","M4 10h16","M8 3v4","M16 3v4"],
+  mic:["M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z","M6 11a6 6 0 0 0 12 0","M12 17v4"],
+  streak:["M12 3c.6 3.6 5 5 5 9.5a5 5 0 0 1-10 0c0-2 1-3.2 2.2-4.2.1 1.6.8 2.5 1.8 2.7C10.2 8.5 10.6 5.5 12 3z"]
+};
+function icon(n){
+  var NS="http://www.w3.org/2000/svg",v=document.createElementNS(NS,"svg");
+  v.setAttribute("viewBox","0 0 24 24");v.setAttribute("aria-hidden","true");v.setAttribute("class","ico");
+  (ICON[n]||[]).forEach(function(d){var p=document.createElementNS(NS,"path");p.setAttribute("d",d);v.appendChild(p);});
+  return v;
+}
+function weights(){var w=(plan&&plan.weights)||{};return {written:w.written!=null?w.written:0.75,oral:w.oral!=null?w.oral:0.25,pass:w.pass||60};}
+var PL={noun:"nouns",verb:"verbs",adjective:"adjectives",adverb:"adverbs",preposition:"prepositions",conjunction:"conjunctions",phrase:"phrases",other:"other",pending:"need details"};
+function topTag(list){
+  var t={};list.forEach(function(e){(e.e||"").split(",").forEach(function(x){if(x)t[x]=(t[x]||0)+1;});});
+  return Object.keys(t).sort(function(x,y){return t[y]-t[x];})[0]||"";
+}
+function pct(a,b){return b?Math.round(100*a/b)+"%":"–";}
+function sess(from){
+  var o={n:0,ok:0,hint:0,miss:0,rounds:0};
+  sessions.forEach(function(x){if(x.date>=from){o.rounds++;o.ok+=x.ok||0;o.hint+=x.hint||0;o.miss+=x.miss||0;}});
+  o.n=o.ok+o.hint+o.miss;o.acc=o.n?Math.round(100*(o.ok+0.5*o.hint)/o.n)+"%":"–";return o;
+}
+function statsFor(t){
+  var W=weights(),it=items(),sk=(plan&&plan.skills)||{},have=0,wr=0,o=0,i;
+  if(t==="words"){
+    var cnt={},tried=words.filter(function(e){return (e.n||0)>0;}),pend=words.filter(function(e){return e.todo;}).length;
+    words.forEach(function(e){var k=posOf(e);cnt[k]=(cnt[k]||0)+1;});
+    var ks=Object.keys(cnt).filter(function(k){return k!=="pending";}).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,3);
+    var avg=tried.length?Math.round(tried.reduce(function(a,e){return a+sc(e);},0)/tried.length):null;
+    return [["words",words.length,"words",ks.map(function(k){return cnt[k]+" "+PL[k];}).join(" · ")+(pend?" · "+pend+" need details":"")||"none yet"],
+      ["progress",avg===null?"–":avg,"average score",tried.length?"over "+tried.length+" practiced words":"practice to get a score"],
+      ["check",tried.filter(function(e){return sc(e)>=70;}).length,"strong words","score 70 or higher"],
+      ["plus",words.filter(function(e){return !e.todo&&!(e.n>0);}).length,"not practiced yet","waiting for a first round"]];
+  }
+  if(t==="skills"){
+    MODS.forEach(function(m){var x=sk[m[0]];if(x&&typeof x.avg==="number"){have++;if(m[0]==="sprechen")o=x.avg;else wr+=x.avg;}});
+    var left=plan&&plan.exam_date?daysBetween(today(),plan.exam_date):null,est=have===4?Math.round(W.written*(wr/3)+W.oral*o):null;
+    var gt=grammar.filter(function(e){return (e.n||0)>0;}),own=topics.filter(function(e){return e.st==="own";}).length,dr=topics.filter(function(e){return e.st==="draft";}).length;
+    return [["exam",est===null?"–":est,"exam estimate",est===null?have+" of 4 parts scored":"pass line "+W.pass],
+      ["cal",left!==null&&left>=0?left:"–","days to exam",left===null?"add the date under Your exam":left<0?"the exam date has passed":plan.exam_date+(plan.center?" · "+plan.center:"")],
+      ["weak",gt.length?Math.round(gt.reduce(function(a,e){return a+sc(e);},0)/gt.length):"–","grammar score",gt.length+" of "+grammar.length+" topics practiced"],
+      ["mic",own,"own speaking answers","of "+topics.length+" topics"+(dr?" · "+dr+" tutor drafts":"")]];
+  }
+  if(t==="progress"){
+    var wk=sess(addDays(today(),-6)),all=sess("0000-00-00"),open=mistakes.filter(function(x){return (x.rep||1)-(x.fx||0)>0;}),tc={};
+    open.forEach(function(x){if(x.tag)tc[x.tag]=(tc[x.tag]||0)+1;});
+    var tt=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a];})[0];
+    return [["streak",streak(),"day streak",sessions.length?"last round "+sessions.map(function(x){return x.date;}).sort().pop():"no rounds yet"],
+      ["check",wk.n,"answers this week",wk.rounds?wk.rounds+" round"+(wk.rounds>1?"s":"")+" · "+wk.acc+" correct":"no rounds in 7 days"],
+      ["progress",all.acc,"overall accuracy",all.n+" answers in "+all.rounds+" rounds"],
+      ["weak",open.length,"open mistakes",tt?"most common: "+tt:"none logged by your tutor"]];
+  }
+  var dw=words.filter(isDue).length,dp=phrases.filter(isDue).length,dg=grammar.filter(isDue).length;
+  var weak=it.filter(function(e){return (e.n||0)>0&&sc(e)<50;}),tg=topTag(weak.length?weak:it),td=sess(today());
+  return [["due",dw+dp,"due now",dw+" words · "+dp+" phrases"+(dg?" · "+dg+" grammar in chat":"")],
+    ["weak",weak.length,"weak spots",tg?"score under 50 · most missed: "+tg:"score under 50"],
+    ["check",td.n,"answers today",td.rounds?td.rounds+" round"+(td.rounds>1?"s":"")+" · "+td.acc+" correct":"no round yet today"],
+    ["streak",streak(),"day streak",sessions.length?"last round "+sessions.map(function(x){return x.date;}).sort().pop():"no rounds yet"]];
+}
+function renderStats(){
+  var lv=document.getElementById("lvl");lv.textContent=(plan&&plan.level)||"";lv.hidden=!lv.textContent;
+  var s=document.getElementById("stats");s.replaceChildren();
+  statsFor(tab).forEach(function(p){
+    s.appendChild(el("div",{class:"stat"},icon(p[0]),el("b",{text:String(p[1])}),el("span",{text:p[2]}),el("small",{text:p[3]})));});
+}
+function streak(){
+  var set={};sessions.forEach(function(x){set[x.date]=1;});
+  var d=today();if(!set[d])d=addDays(d,-1);
+  var n=0;while(set[d]){n++;d=addDays(d,-1);}return n;
+}
+function chipRow(lbl,aria,defs,pressed,pick){
+  var r=el("div",{class:"frow",role:"group","aria-label":aria},el("b",{text:lbl}));
+  defs.forEach(function(d){var c=el("button",{class:"chip",type:"button","aria-pressed":String(pressed(d)),onclick:function(){pick(d);}},d.text,d.count==null?null:el("small",{text:String(d.count)}));
+    if(d.off){c.disabled=true;if(d.why)c.title=d.why;}r.appendChild(c);});
+  return r;
+}
+function setupCard(v){
+  var c=counts(),f=effFocus(c),due=words.filter(isDue).length+phrases.filter(isDue).length,n=f?Math.min(S.size,c[f]):0;
+  var card=el("div",{class:"card setup"},
+    el("div",{class:"q",text:due?due+" words and phrases due":"Nothing due right now"}),
+    el("p",{class:"note",text:"Pick an exercise and what to practice. Grammar topics are drilled in chat with Claude."}));
+  card.appendChild(chipRow("Exercise","Exercise",EX.map(function(x){var ok=exAvail(x[0]);
+      return {key:x[0],text:x[1],off:!ok,why:ok?"":x[0]==="listen"?"Needs sound on this device":x[0]==="article"?"Needs nouns with an article":"Needs at least 4 different meanings"};}),
+    function(d){return S.ex===d.key;},function(d){S.ex=d.key;saveS();render();}));
+  var cur=EX.filter(function(x){return x[0]===S.ex;})[0];
+  card.appendChild(el("p",{class:"note",text:cur?cur[2]:""}));
+  card.appendChild(chipRow("Focus","Focus",FOC.map(function(x){return {key:x[0],text:x[1],count:(x[0]==="due"||x[0]==="new"||x[0]==="miss")?c[x[0]]:null,off:!c[x[0]],why:"Nothing matches this with the chosen exercise"};}),
+    function(d){return f===d.key;},function(d){S.focus=d.key;saveS();render();}));
+  card.appendChild(chipRow("Size","Number of items",SIZES.map(function(z){return {key:z,text:String(z)};}),
+    function(d){return S.size===d.key;},function(d){S.size=d.key;saveS();render();}));
+  card.appendChild(el("div",{class:"row"},el("button",{class:"btn primary",type:"button",onclick:function(){startRound();}},n?"Start round · "+n+(n===1?" item":" items"):"Nothing to practice here")));
+  if(!n)card.querySelector(".row .btn").disabled=true;
+  v.appendChild(card);
+}
+function feedbackBlock(e){
+  var f=P.fb,d=el("div",{class:"fb"});
+  d.appendChild(el("div",{class:"fbhead "+(f.r==="✓"?"ok":f.r==="~"?"mid":"bad"),text:f.head}));
+  if(f.line)d.appendChild(el("p",{class:"note",text:f.line}));
+  var a=el("div",{class:"ans"},label(e),spkBtn(e)),sm=[];
+  if(e.m)sm.push(e.m);if(e.pl)sm.push("Plural: "+e.pl);if(e.note)sm.push(e.note);
+  if(sm.length)a.appendChild(el("small",{text:sm.join("  ·  ")}));
+  d.appendChild(a);
+  d.appendChild(el("div",{class:"row"},el("button",{class:"btn primary",id:"nextbtn",type:"button",onclick:function(){advance();}},P.i+1>=P.queue.length?"Finish":"Next")));
+  return d;
+}
+function typeForm(e,onGo,ph){
+  var inp=el("input",{id:"tin",type:"text",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false","aria-label":"Your answer",placeholder:ph||""});
+  inp.value=P.typed;
+  inp.addEventListener("input",function(){P.typed=inp.value;});
+  var f=el("form",{class:"tform",novalidate:"novalidate"},inp,el("button",{class:"btn primary",type:"submit"},"Check"));
+  f.addEventListener("submit",function(ev){ev.preventDefault();if(P.typed.trim())onGo(P.typed);});
+  return f;
+}
+function cardFlash(card,e){
+  if(e.art){
+    var ar=el("div",{class:"row art"});
+    ["der","die","das"].forEach(function(a){
+      var b=el("button",{class:"btn",type:"button"},a);
+      if(P.pick!==null){b.disabled=true;if(a===e.art)b.className="btn right";else if(a===P.pick)b.className="btn wrong";}
+      else b.addEventListener("click",function(){P.pick=a;render();});
+      ar.appendChild(b);});
+    card.appendChild(el("div",{class:"note",text:"Which article?"}));card.appendChild(ar);
+  }
+  if(!P.revealed){
+    card.appendChild(el("div",{class:"row"},el("button",{class:"btn primary",type:"button",onclick:function(){P.revealed=true;render();}},"Show answer")));
+  }else{
+    var a=el("div",{class:"ans"},label(e),spkBtn(e));
+    var sm=[];if(e.pl)sm.push("Plural: "+e.pl);if(e.note)sm.push(e.note);
+    if(sm.length)a.appendChild(el("small",{text:sm.join("  ·  ")}));
+    card.appendChild(el("div",{style:"margin-top:16px"},a));
+    if(!P.missOpen){
+      card.appendChild(el("div",{class:"row"},
+        el("button",{class:"btn g-ok",type:"button",onclick:function(){commit(e,"✓",[]);}},"Got it"),
+        el("button",{class:"btn g-hint",type:"button",onclick:function(){commit(e,"~",[]);}},"With a hint"),
+        el("button",{class:"btn g-miss",type:"button",onclick:function(){P.missOpen=true;render();}},"Missed")));
+    }else{
+      card.appendChild(el("div",{class:"note",style:"margin-top:12px",text:"What went wrong? Optional."}));
+      var ch=el("div",{class:"chips"});
+      TAGS.forEach(function(t){ch.appendChild(el("button",{class:"chip",type:"button","aria-pressed":String(P.tags.indexOf(t)>=0),onclick:function(){var k=P.tags.indexOf(t);if(k>=0)P.tags.splice(k,1);else P.tags.push(t);render();}},t));});
+      card.appendChild(ch);
+      card.appendChild(el("div",{class:"row"},el("button",{class:"btn primary",type:"button",onclick:function(){commit(e,"✗",P.tags);}},"Save and continue")));
+    }
+  }
+}
+function cardChoice(card,e){
+  card.appendChild(el("div",{class:"q",text:label(e)}));
+  card.appendChild(el("div",{class:"note",text:"What does it mean?"}));
+  var box=el("div",{class:"opts",role:"group","aria-label":"Answers"});
+  (P.opts||[]).forEach(function(o){
+    var b=el("button",{class:"btn",type:"button"},o);
+    if(P.fb){b.disabled=true;if(o===e.m)b.className="btn right";else if(o===P.fb.pick)b.className="btn wrong";}
+    else b.addEventListener("click",function(){var ok=o===e.m;
+      answer(e,ok?"~":"✗",ok?[]:["vocab"],{pick:o,head:ok?"Correct":"Not quite",line:ok?"Half credit: you recognised it. Try Type it to earn full credit.":""});});
+    box.appendChild(b);});
+  card.appendChild(box);
+  if(P.fb)card.appendChild(feedbackBlock(e));
+}
+function cardType(card,e,listen){
+  if(listen){
+    card.appendChild(el("div",{class:"q",text:"Listen"}));
+    card.appendChild(el("div",{class:"row"},el("button",{class:"btn",type:"button",onclick:function(){speak(e);}},"Play"),el("button",{class:"btn",type:"button",onclick:function(){speak(e);}},"Play again")));
+    card.appendChild(el("div",{class:"note",style:"margin-top:12px",text:"Type what you hear."}));
+  }else{
+    card.appendChild(el("div",{class:"q",text:e.m}));
+    card.appendChild(el("div",{class:"note",text:e.art?"Type the German noun. The article is optional.":e.kind==="phrases"?"Type the German sentence.":"Type the German word."}));
+  }
+  if(P.fb){
+    var tf=typeForm(e,function(){},"");tf.querySelector("input").disabled=true;tf.querySelector("button").disabled=true;card.appendChild(tf);
+    card.appendChild(feedbackBlock(e));
+  }else{
+    card.appendChild(typeForm(e,function(t){var g=gradeTyped(e,t);if(!g)return;answer(e,g.r,g.tags,{head:g.head,line:g.line});},listen?"What did you hear?":"Your answer"));
+  }
+}
+function cardArticle(card,e){
+  card.appendChild(el("div",{class:"q",text:bare(e.w)}));
+  var ar=el("div",{class:"row art"});
+  ["der","die","das"].forEach(function(a){
+    var b=el("button",{class:"btn",type:"button"},a);
+    if(P.pick!==null){b.disabled=true;if(a===e.art)b.className="btn right";else if(a===P.pick)b.className="btn wrong";}
+    else b.addEventListener("click",function(){
+      P.pick=a;
+      if(a!==e.art)answer(e,"✗",["gender"],{head:"Not quite",line:"It is "+e.art+" "+bare(e.w)+"."});
+      else if(e.pl){P.step=1;render();}
+      else answer(e,"✓",[],{head:"Correct",line:"No plural is saved for this noun yet."});});
+    ar.appendChild(b);});
+  card.appendChild(el("div",{class:"note",text:"Which article?"}));card.appendChild(ar);
+  if(P.step===1&&!P.fb){
+    card.appendChild(el("div",{class:"note",style:"margin-top:14px",text:"Right. Now the plural."}));
+    card.appendChild(typeForm(e,function(t){var ok=gradePlural(e,t);
+      answer(e,ok?"✓":"~",[],{head:ok?"Correct":"Article right, plural off",line:ok?"":"You typed: "+t.trim()});},"die ..."));
+  }
+  if(P.fb)card.appendChild(feedbackBlock(e));
+}
+function renderPractice(){
+  var v=document.getElementById("v-practice");v.replaceChildren();
+  if(P.done){
+    var n=P.res.ok+P.res.hint+P.res.miss,acc=n?Math.round(100*(P.res.ok+0.5*P.res.hint)/n):0;
+    v.appendChild(el("div",{class:"card"},el("div",{class:"q",text:"Round done: "+acc+"%"}),
+      el("p",{class:"note",text:P.res.ok+" correct, "+P.res.hint+" half credit, "+P.res.miss+" missed. Scores and review dates are saved."}),
+      el("div",{class:"row"},el("button",{class:"btn primary",type:"button",onclick:function(){P.done=false;startRound();}},"Another round"),el("button",{class:"btn",type:"button",onclick:function(){P.done=false;render();}},"Back"))));
+    return;
+  }
+  if(!P.active){
+    if(!exAvail(S.ex))S.ex="flash";
+    setupCard(v);return;
+  }
+  var e=P.queue[P.i];
+  var card=el("div",{class:"card"},
+    el("div",{class:"prog",text:(P.i+1)+" / "+P.queue.length+"  ·  "+exName(P.ex)+(e.kind==="phrases"?"  ·  phrase, "+e.fn:"")}));
+  if(P.ex==="choice")cardChoice(card,e);
+  else if(P.ex==="type")cardType(card,e,false);
+  else if(P.ex==="listen")cardType(card,e,true);
+  else if(P.ex==="article")cardArticle(card,e);
+  else{card.appendChild(el("div",{class:"q",text:e.m}));cardFlash(card,e);}
+  v.appendChild(card);
+  v.appendChild(el("div",{class:"row"},el("button",{class:"btn",type:"button",onclick:function(){finish();}},"End round")));
+  var t=v.querySelector("#tin");
+  if(t&&!t.disabled){t.focus();var l=t.value.length;try{t.setSelectionRange(l,l);}catch(x){}}
+  var nb=v.querySelector("#nextbtn");if(nb)nb.focus();
+}
+function dueLabel(e){var d=daysBetween(today(),e.due||today());return d<=0?el("span",{class:"due",text:"due"}):"next in "+d+"d";}
+function topTags(e){var c={};(e.e||"").split(",").filter(Boolean).forEach(function(t){c[t]=(c[t]||0)+1;});
+  return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,2).map(function(t){return t+" ×"+c[t];}).join(", ");}
+function slugOf(w){
+  return w.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+}
+function addWordBox(v){
+  var box=el("div",{class:"addbox"});
+  if(!A.open){
+    box.appendChild(el("button",{class:"btn",type:"button",onclick:function(){A.open=true;A.msg="";render();var i=document.getElementById("aw-w");if(i)i.focus();}},"Add a word"));
+    if(A.msg)box.appendChild(el("p",{class:"ok",role:"status",text:A.msg}));
+    v.appendChild(box);return;
+  }
+  var f=el("form",{class:"form card",id:"addform",novalidate:"novalidate",style:"padding:16px"});
+  var inp=function(id,label,ph,wide,extra){return el("label",{class:wide?"wide":"",for:id},label,el("input",Object.assign({id:id,type:"text",autocomplete:"off",placeholder:ph||""},extra||{})));};
+  var pos=el("select",{id:"aw-pos"});POS.forEach(function(p){pos.appendChild(el("option",{value:p[0],text:p[1]}));});
+  var art=el("select",{id:"aw-art"},el("option",{value:"",text:"none (verb, adjective, other)"}),el("option",{value:"der",text:"der"}),el("option",{value:"die",text:"die"}),el("option",{value:"das",text:"das"}));
+  f.appendChild(el("label",{class:"sw wide",for:"aw-manual"},el("input",{id:"aw-manual",type:"checkbox",role:"switch",checked:"checked"}),"I'll enter the details myself"));
+  f.append(
+    inp("aw-w","German word","Nouns without the article, e.g. Bahnhof",false,{lang:"de"}),
+    el("label",{for:"aw-pos"},"Type",pos),
+    el("label",{for:"aw-art"},"Article (nouns)",art),
+    inp("aw-m","English meaning","e.g. train station"),
+    inp("aw-pl","Plural (nouns)","e.g. die Bahnhöfe",false,{lang:"de"}),
+    inp("aw-note","Note (optional)","e.g. separable verb: holt ab",true));
+  f.appendChild(el("p",{class:"note wide",id:"aw-hint",style:"margin:0"}));
+  f.appendChild(el("p",{class:"ok wide",id:"aw-ok",role:"status"}));
+  f.appendChild(el("p",{class:"err wide",id:"aw-err",role:"alert"}));
+  f.appendChild(el("div",{class:"row wide"},
+    el("button",{class:"btn primary",type:"submit"},"Add word"),
+    el("button",{class:"btn",type:"button",onclick:function(){A.open=false;render();}},"Done")));
+  var sync=function(){var n=pos.value==="noun";art.disabled=!n;document.getElementById("aw-pl").disabled=!n;if(!n){art.value="";document.getElementById("aw-pl").value="";}};
+  pos.addEventListener("change",sync);
+  var man=f.querySelector("#aw-manual"),detIds={"aw-pos":1,"aw-art":1,"aw-m":1,"aw-pl":1,"aw-note":1};
+  var mode=function(){
+    var on=man.checked;
+    Array.prototype.forEach.call(f.querySelectorAll("label"),function(l){if(detIds[l.getAttribute("for")])l.hidden=!on;});
+    document.getElementById("aw-hint").textContent=on?"New words start with no history, a score of 50, and are due today.":"Only the German word is saved. Your tutor adds the meaning, type, article and plural the next time it opens your list, and fixes any typos. The word stays out of practice until then.";
+    if(on)sync();
+  };
+  man.addEventListener("change",mode);
+  f.addEventListener("submit",function(ev){ev.preventDefault();saveWord();});
+  v.appendChild(f);sync();mode();
+}
+function saveWord(){
+  var g=function(id){return document.getElementById(id).value.trim();},err=document.getElementById("aw-err");
+  var manual=document.getElementById("aw-manual").checked,w=g("aw-w"),m=manual?g("aw-m"):"",id=slugOf(w);
+  if(!w){err.textContent="Enter the German word.";return;}
+  if(manual&&!m){err.textContent="Enter the English meaning, or switch off \"I'll enter the details myself\".";return;}
+  if(!id){err.textContent="The word needs at least one letter or digit.";return;}
+  var low=w.toLowerCase();
+  if(words.some(function(e){return e.id===id||(e.w||"").toLowerCase()===low;})){err.textContent="\""+w+"\" is already in your list.";return;}
+  if(!db){err.textContent="Not connected. Reopen the page and try again.";return;}
+  var t=today(),pos=manual?g("aw-pos"):"",art=pos==="noun"?g("aw-art"):"";
+  var obj={w:w,pos:pos,art:art,pl:pos==="noun"?g("aw-pl"):"",m:m,h:"",n:0,last:t,note:manual?g("aw-note"):"",score:50,ah:"",e:"",iv:0,due:t};
+  if(!manual)obj.todo="details";
+  err.textContent="";
+  db.doc("words/"+id).set(obj).then(function(){
+    var ok=document.getElementById("addform");
+    if(ok){["aw-w","aw-m","aw-pl","aw-note"].forEach(function(k){document.getElementById(k).value="";});document.getElementById("aw-art").value="";document.getElementById("aw-w").focus();}
+    err.textContent="";document.getElementById("aw-ok").textContent="Added \""+w+"\""+(manual?" as a new word.":". Your tutor will fill in the rest.");
+  }).catch(function(){err.textContent="Could not save. Check your connection and try again.";});
+}
+function renderWords(){
+  var v=document.getElementById("v-words");
+  if(A.open&&document.getElementById("addform")){fillFilters(document.getElementById("wfilter"));fillWordList(document.getElementById("wlist"));return;}
+  v.replaceChildren();
+  addWordBox(v);
+  var fb=el("div",{class:"filters",id:"wfilter"}),box=el("div",{id:"wlist"});
+  v.append(fb,box);
+  fillFilters(fb);fillWordList(box);
+}
+function chipBtn(label,count,on,off,fn){
+  var b=el("button",{class:"chip",type:"button","aria-pressed":String(on),onclick:fn},label,count==null?null:el("small",{text:String(count)}));
+  if(off)b.disabled=true;return b;
+}
+function fillFilters(box){
+  box.replaceChildren();
+  if(F.pos&&!words.some(function(e){return posOf(e)===F.pos;}))F.pos="";
+  if(F.gen&&!words.some(function(e){return e.art===F.gen;}))F.gen="";
+  if(words.length<2)return;
+  var cnt={};words.forEach(function(e){var k=posOf(e);cnt[k]=(cnt[k]||0)+1;});
+  var gc={};words.forEach(function(e){if(e.art)gc[e.art]=(gc[e.art]||0)+1;});
+  var refresh=function(){fillFilters(box);fillWordList(document.getElementById("wlist"));};
+  var r1=el("div",{class:"frow",role:"group","aria-label":"Filter by type"},el("b",{text:"Type"}));
+  r1.appendChild(chipBtn("All",words.length,F.pos==="",false,function(){F.pos="";refresh();}));
+  POS.forEach(function(p){if(!cnt[p[0]])return;
+    r1.appendChild(chipBtn(p[1],cnt[p[0]],F.pos===p[0],false,function(){F.pos=F.pos===p[0]?"":p[0];if(F.pos&&F.pos!=="noun")F.gen="";refresh();}));});
+  box.appendChild(r1);
+  if(Object.keys(gc).length){
+    var off=F.pos!==""&&F.pos!=="noun";
+    var r2=el("div",{class:"frow",role:"group","aria-label":"Filter by gender"},el("b",{text:"Gender"}));
+    GEN.forEach(function(g){if(!gc[g[0]])return;
+      r2.appendChild(chipBtn(g[1],gc[g[0]],F.gen===g[0],off,function(){F.gen=F.gen===g[0]?"":g[0];refresh();}));});
+    box.appendChild(r2);
+  }
+}
+function fillWordList(v){
+  v.replaceChildren();
+  var list=words.filter(function(e){return (!F.pos||posOf(e)===F.pos)&&(!F.gen||e.art===F.gen);}).sort(function(a,b){return sc(a)-sc(b);});
+  if(words.length&&(F.pos||F.gen))v.appendChild(el("p",{class:"note",text:"Showing "+list.length+" of "+words.length+" words"}));
+  list.forEach(function(e){
+    var s=sc(e),d=el("div",{class:"w",role:"listitem"});
+    d.appendChild(el("div",{class:"t"},label(e),spkBtn(e)));
+    d.appendChild(el("div",{class:"sc",style:"--p:"+s+";--c:"+color(s),text:String(s)}));
+    d.appendChild(el("div",{class:e.todo?"m pend":"m",text:e.todo&&!e.m?"Details pending: your tutor will add the meaning":e.m+(e.pl?"  ·  "+e.pl:"")}));
+    var b=el("div",{class:"bar"}),i=el("i");i.style.width=s+"%";i.style.setProperty("--c",color(s));b.appendChild(i);d.appendChild(b);
+    var parts=[(posOf(e)==="pending"?"needs details":posOf(e))+(e.art==="der"?" · masculine":e.art==="die"?" · feminine":e.art==="das"?" · neuter":""),e.h?e.h:"new","tried "+(e.n||0)+"×"];
+    if(e.ah)parts.push("article "+e.ah);
+    var tg=topTags(e);if(tg)parts.push(tg);
+    if(e.note)parts.push(e.note);
+    d.appendChild(el("div",{class:"meta"},parts.join("  ·  ")+"  ·  ",e.todo?"not in practice yet":dueLabel(e)));
+    v.appendChild(d);
+  });
+  if(!list.length)v.appendChild(el("p",{class:"note",text:words.length?"No words match these filters.":"No words yet. Add one above or ask Claude to add some."}));
+}
+function renderProgress(){
+  var v=document.getElementById("v-progress");v.replaceChildren();
+  var c={},tot=0;
+  words.concat(grammar).forEach(function(e){(e.e||"").split(",").filter(Boolean).forEach(function(t){c[t]=(c[t]||0)+1;tot++;});});
+  v.appendChild(el("h2",{text:"Mistake patterns"}));
+  var keys=Object.keys(c).sort(function(a,b){return c[b]-c[a];}),mx=keys.length?c[keys[0]]:1;
+  if(!keys.length)v.appendChild(el("p",{class:"note",text:"No tagged mistakes yet. Tag a missed word during practice."}));
+  keys.forEach(function(k){var t=el("div",{class:"track"}),i=el("i");i.style.width=Math.round(100*c[k]/mx)+"%";t.appendChild(i);
+    v.appendChild(el("div",{class:"hb"},el("span",{text:k}),t,el("span",{text:String(c[k])})));});
+  var ok=0,all=0;words.forEach(function(e){(e.ah||"").split("").forEach(function(ch){all++;if(ch==="✓")ok++;});});
+  v.appendChild(el("h2",{text:"Articles"}));
+  v.appendChild(el("p",{class:"note",text:all?ok+" of "+all+" recent article answers correct ("+Math.round(100*ok/all)+"%).":"No article answers yet. Practice a noun to start."}));
+  v.appendChild(el("h2",{text:"Session accuracy"}));
+  var ss=sessions.slice().sort(function(a,b){return a.id<b.id?-1:1;}).slice(-14);
+  if(!ss.length)v.appendChild(el("p",{class:"note",text:"No sessions yet. Finish a round here or say Fertig in a chat."}));
+  else{
+    var ch=el("div",{class:"chart",role:"img","aria-label":"Accuracy per session"}),lb=el("div",{class:"lbls"});
+    ss.forEach(function(x){var n=x.ok+x.hint+x.miss,a=n?Math.round(100*(x.ok+0.5*x.hint)/n):0;
+      var i=el("i");i.style.height=Math.max(2,a*0.95)+"%";
+      ch.appendChild(el("div",{class:"col"},String(a),i));
+      lb.appendChild(el("span",{text:x.date.slice(8)+"/"+x.date.slice(5,7)}));});
+    v.appendChild(ch);v.appendChild(lb);
+  }
+  if(dl){v.appendChild(el("h2",{text:"Backup"}));
+    v.appendChild(el("button",{class:"btn",type:"button",onclick:exportCsv},"Download CSV"));}
+}
+
+var MODS=[["lesen","Lesen"],["hoeren","Hören"],["schreiben","Schreiben"],["sprechen","Sprechen"]];
+function barRow(name,pct,right){
+  var t=el("div",{class:"track"}),i=el("i");i.style.width=(pct||0)+"%";i.style.background=color(pct||0);t.appendChild(i);
+  return el("div",{class:"hb"},el("span",{text:name}),t,el("span",{text:right}));}
+function examCard(v){
+  v.appendChild(el("h2",{text:"Your exam"}));
+  var pl=plan||{},W=weights(),box=el("div",{class:"exam",id:"examcard"});
+  var has=pl.target||pl.level||pl.exam_date||pl.center||pl.reg_deadline||pl.notes;
+  if(X.open){box.appendChild(examForm(pl,W));v.appendChild(box);return;}
+  if(!has){
+    box.appendChild(el("p",{class:"note",style:"margin:0 0 12px",text:"No exam details yet. Add your exam to get a countdown, registration reminder and an estimate with the right weights."}));
+  }else{
+    var dl=el("dl"),row=function(k,val){if(val!=null&&val!=="")dl.append(el("dt",{text:k}),val instanceof Node?el("dd",null,val):el("dd",{text:val}));};
+    row("Exam",[pl.target,pl.level].filter(Boolean).join(" · "));
+    var d=pl.exam_date?daysBetween(today(),pl.exam_date):null;
+    row("Date",pl.exam_date?pl.exam_date+(d>=0?" · in "+d+" days":" · "+(-d)+" days ago"):"");
+    row("Center",pl.center);
+    var r=pl.reg_deadline?daysBetween(today(),pl.reg_deadline):null;
+    row("Register by",pl.reg_deadline?(r>=0?el("span",{class:r<=14?"warn":"",text:pl.reg_deadline+" · "+r+" days left"}):el("span",{text:pl.reg_deadline+" · passed"})):"");
+    row("Scoring","written "+Math.round(W.written*100)+"%, oral "+Math.round(W.oral*100)+"%, pass at "+W.pass);
+    row("Notes",pl.notes);
+    box.appendChild(dl);
+  }
+  box.appendChild(el("button",{class:"btn",type:"button",onclick:function(){X.open=true;X.err="";render();}},has?"Edit exam details":"Add exam details"));
+  v.appendChild(box);
+}
+function examForm(pl,W){
+  var f=el("form",{class:"form",id:"examform",novalidate:"novalidate"});
+  function field(id,label,type,val,extra,wide){
+    var inp=el("input",Object.assign({id:id,type:type,value:val==null?"":String(val),autocomplete:"off"},extra||{}));
+    return el("label",{class:wide?"wide":"",for:id},label,inp);}
+  f.append(
+    field("ex-target","Exam name","text",pl.target,{placeholder:"e.g. Goethe-Zertifikat B1, TestDaF, telc"},true),
+    field("ex-level","Level label (shown in the header)","text",pl.level,{placeholder:"e.g. A2, B1, C1"}),
+    field("ex-date","Exam date","date",pl.exam_date),
+    field("ex-center","Test center","text",pl.center,{placeholder:"City or institute"}),
+    field("ex-reg","Registration deadline","date",pl.reg_deadline),
+    field("ex-written","Written part weight (%)","number",Math.round(W.written*100),{min:"0",max:"100",inputmode:"numeric"}),
+    field("ex-oral","Oral part weight (%)","number",Math.round(W.oral*100),{min:"0",max:"100",inputmode:"numeric"}),
+    field("ex-pass","Pass mark (% of total)","number",W.pass,{min:"1",max:"100",inputmode:"numeric"}));
+  var ta=el("textarea",{id:"ex-notes",maxlength:"600",placeholder:"Anything else: format, what to bring, goals"});ta.value=pl.notes||"";
+  f.appendChild(el("label",{class:"wide",for:"ex-notes"},"Notes",ta));
+  var err=el("p",{class:"err wide",id:"ex-err",role:"alert",text:X.err||""});
+  f.appendChild(err);
+  var row=el("div",{class:"row wide"},
+    el("button",{class:"btn primary",type:"submit"},"Save"),
+    el("button",{class:"btn",type:"button",onclick:function(){X.open=false;X.err="";render();}},"Cancel"));
+  f.appendChild(row);
+  f.addEventListener("submit",function(ev){ev.preventDefault();saveExam();});
+  return f;
+}
+function saveExam(){
+  var g=function(id){return document.getElementById(id).value.trim();};
+  var wr=parseFloat(g("ex-written")),or=parseFloat(g("ex-oral")),pa=parseFloat(g("ex-pass")),err=document.getElementById("ex-err");
+  if(isNaN(wr)||isNaN(or)||wr<0||or<0||Math.abs(wr+or-100)>0.5){err.textContent="Written and oral weights must add up to 100.";return;}
+  if(isNaN(pa)||pa<1||pa>100){err.textContent="The pass mark must be between 1 and 100.";return;}
+  var obj={target:g("ex-target"),level:g("ex-level"),exam_date:g("ex-date"),center:g("ex-center"),reg_deadline:g("ex-reg"),notes:g("ex-notes"),weights:{written:wr/100,oral:or/100,pass:pa}};
+  if(!db){err.textContent="Not connected. Reopen the page and try again.";return;}
+  err.textContent="";
+  var r=db.doc("meta/plan");
+  r.update(obj).catch(function(){return r.set(Object.assign({},plan,obj));}).then(function(){X.open=false;X.err="";render();}).catch(function(){err.textContent="Could not save. Check your connection and try again.";});
+}
+function renderSkills(){
+  var v=document.getElementById("v-skills");
+  if(X.open&&document.getElementById("examform"))return;
+  v.replaceChildren();
+  examCard(v);
+  var sk=(plan&&plan.skills)||{},have=0,w=0,o=null,missing=[];
+  var left=plan&&plan.exam_date?daysBetween(today(),plan.exam_date):null;
+  v.appendChild(el("h2",{text:"Exam estimate"}));
+  MODS.forEach(function(m){var x=sk[m[0]];
+    if(x&&typeof x.avg==="number"){have++;v.appendChild(barRow(m[1],x.avg,x.avg+"%"));if(m[0]==="sprechen")o=x.avg;else w+=x.avg;}
+    else{missing.push(m[1]);v.appendChild(barRow(m[1],0,"–"));}});
+  if(have===4){
+    var W=weights(),wr=w/3,tot=Math.round(W.written*wr+W.oral*o),ok=tot>=W.pass&&wr>=W.pass&&o>=W.pass;
+    v.appendChild(el("p",{class:"note",text:"Estimated "+tot+" of 100 points ("+(ok?"would pass":"below the pass line")+"). Pass line "+W.pass+", written "+Math.round(W.written*100)+"%, oral "+Math.round(W.oral*100)+"%. A rough estimate from practice scores."}));
+  }else v.appendChild(el("p",{class:"note",text:missing.length+" of 4 parts have no score yet ("+missing.join(", ")+"). Ask Claude for a timed practice task to get one."}));
+  v.appendChild(el("h2",{text:"By task type, weakest first"}));
+  var gp={};evals.forEach(function(e){var k=e.mod+"|"+(e.part||"");var g=gp[k]||(gp[k]={mod:e.mod,part:e.part,n:0,sum:0,mn:0,mc:0});g.n++;g.sum+=e.pct;if(e.mins){g.mn+=e.mins;g.mc++;}});
+  var gk=Object.keys(gp).sort(function(a,b){return gp[a].sum/gp[a].n-gp[b].sum/gp[b].n;});
+  if(!gk.length)v.appendChild(el("p",{class:"note",text:"No scored exercises yet."}));
+  gk.forEach(function(k){var g=gp[k],a=Math.round(g.sum/g.n),nm=g.mod.charAt(0).toUpperCase()+g.mod.slice(1)+(g.part?" "+g.part:"");
+    v.appendChild(barRow(nm,a,a+"%"));
+    v.appendChild(el("p",{class:"note",style:"margin:-2px 0 6px",text:g.n+" exercise"+(g.n>1?"s":"")+(g.mc?", about "+Math.round(g.mn/g.mc)+" min":"")}));});
+  if(plan&&plan.last&&(plan.last.next||plan.last.sum)){
+    v.appendChild(el("h2",{text:"Next up"}));
+    v.appendChild(el("p",{class:"note",text:(plan.last.next||plan.last.sum)+(plan.exam_date?"  ·  exam "+plan.exam_date:"")}));}
+  v.appendChild(el("h2",{text:"Grammar topics, weakest first"}));
+  var g=grammar.slice().sort(function(a,b){return sc(a)-sc(b);}).slice(0,10);
+  if(!g.length)v.appendChild(el("p",{class:"note",text:"No grammar topics yet."}));
+  g.forEach(function(e){var s2=sc(e),d=el("div",{class:"w",role:"listitem"});
+    d.appendChild(el("div",{class:"t",text:e.t}));d.appendChild(el("div",{class:"sc",style:"--p:"+s2+";--c:"+color(s2),text:String(s2)}));
+    d.appendChild(el("div",{class:"m",text:e.note||""}));
+    var b=el("div",{class:"bar"}),i=el("i");i.style.width=s2+"%";i.style.setProperty("--c",color(s2));b.appendChild(i);d.appendChild(b);
+    d.appendChild(el("div",{class:"meta"},(e.h?e.h:"new")+"  ·  tried "+(e.n||0)+"×  ·  ",dueLabel(e)));v.appendChild(d);});
+  v.appendChild(el("h2",{text:"Speaking topics"}));
+  var tp=topics.slice().sort(function(a,b){return sc(a)-sc(b);});
+  if(!tp.length)v.appendChild(el("p",{class:"note",text:"No topics yet."}));
+  tp.forEach(function(e){var s3=sc(e),d=el("div",{class:"w",role:"listitem"});
+    d.appendChild(el("div",{class:"t",text:e.t}));d.appendChild(el("div",{class:"sc",style:"--p:"+s3+";--c:"+color(s3),text:String(s3)}));
+    d.appendChild(el("div",{class:"m",text:e.de?(e.de.length>110?e.de.slice(0,110)+"…":e.de):"not written yet"}));
+    d.appendChild(el("div",{class:"meta",text:(e.st||"")+"  ·  tried "+(e.n||0)+"×"}));v.appendChild(d);});
+  v.appendChild(el("p",{class:"note",text:"Phrases: "+phrases.filter(isDue).length+" due of "+phrases.length+". They appear in Practice rounds."}));
+  v.appendChild(el("h2",{text:"Recent exercises"}));
+  var ev=evals.slice().sort(function(a,b){return a.id<b.id?1:-1;}).slice(0,6);
+  if(!ev.length)v.appendChild(el("p",{class:"note",text:"No scored exercises yet."}));
+  ev.forEach(function(e){v.appendChild(el("div",{class:"w"},el("div",{class:"t",text:e.date+"  ·  "+e.mod+(e.task?"  ·  "+e.task:"")}),el("div",{class:"sc",style:"--p:"+e.pct+";--c:"+color(e.pct),text:String(e.pct)}),el("div",{class:"m",text:[e.fix||e.good||"",e.words?e.words+(e.req?"/"+e.req:"")+" words":"",e.conn?"connectors: "+e.conn:"",e.mins?e.mins+" min":""].filter(Boolean).join("  ·  ")})));});
+  v.appendChild(el("h2",{text:"Repeated mistakes"}));
+  var mi=mistakes.slice().sort(function(a,b){return ((b.rep||1)-(b.fx||0))-((a.rep||1)-(a.fx||0))||(a.id<b.id?1:-1);}).slice(0,8);
+  if(!mi.length)v.appendChild(el("p",{class:"note",text:"No mistakes logged yet."}));
+  mi.forEach(function(e){v.appendChild(el("div",{class:"w"},el("div",{class:"t",text:(e.wrong?e.wrong+" → ":"")+e.right}),el("div",{class:"m",text:(e.last||e.date).slice(5)+"  ·  "+e.tag+(e.topic?"  ·  "+e.topic:"")+((e.rep||1)>1?"  ·  ×"+e.rep:"")})));});
+}
+function exportCsv(){
+  function q(x){x=String(x==null?"":x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}
+  var rows=[["word","article","plural","meaning","history","attempts","score","last","due","interval","article_history","errors","note"]];
+  words.slice().sort(function(a,b){return sc(a)-sc(b);}).forEach(function(e){rows.push([e.w,e.art,e.pl,e.m,e.h,e.n,sc(e),e.last,e.due,e.iv,e.ah,e.e,e.note]);});
+  dl.save({filename:"german-vocab.csv",data:rows.map(function(r){return r.map(q).join(",");}).join("\n")}).catch(function(){status("The file was not saved.");});
+}
+function render(){
+  renderTabs();renderStats();
+  ["practice","words","skills","progress"].forEach(function(t){document.getElementById("v-"+t).hidden=(t!==tab);});
+  if(tab==="practice")renderPractice();else if(tab==="words")renderWords();else if(tab==="skills")renderSkills();else renderProgress();
+}
+
+/* boot */
+render();
+var timer=setTimeout(function(){status("Could not load words. Reopen this page while signed in.");},10000);
+claude.use("db").then(function(d){
+  if(!d){clearTimeout(timer);status("Sign in to see your words.");return;}
+  db=d;
+  db.collection("words").onSnapshot(function(snap){
+    var cached=!!(snap.metadata&&snap.metadata.fromCache);
+    words=snap.docs.map(function(d){var o=data(d);o.kind="words";return o;});
+    if(!words.length&&cached){status("Loading your words\u2026");render();return;}
+    clearTimeout(timer);
+    status(words.length?"":"No words yet. Ask Claude to add some. (db read: 0 docs, cache="+cached+")");render();},
+    function(e){clearTimeout(timer);status("Could not load words: "+String((e&&e.message)||e).slice(0,160));});
+  setTimeout(function(){
+    if(words.length)return;
+    db.collection("words").get().then(function(snap){
+      if(words.length||!snap||!snap.docs||!snap.docs.length)return;
+      words=snap.docs.map(function(d){var o=data(d);o.kind="words";return o;});
+      clearTimeout(timer);status("");render();
+    }).catch(function(e){status("Could not read words: "+String((e&&e.message)||e).slice(0,160));});
+  },3000);
+  db.collection("sessions").onSnapshot(function(snap){sessions=snap.docs.map(data);render();},function(){});
+  db.collection("phrases").onSnapshot(function(snap){phrases=snap.docs.map(function(d){var o=data(d);o.kind="phrases";o.w=o.de;o.m=o.en;o.art="";o.pl="";return o;});render();},function(){});
+  db.collection("topics").onSnapshot(function(snap){topics=snap.docs.map(data);render();},function(){});
+  db.collection("grammar").onSnapshot(function(snap){grammar=snap.docs.map(data);render();},function(){});
+  db.collection("evals").onSnapshot(function(snap){evals=snap.docs.map(data);render();},function(){});
+  db.collection("mistakes").onSnapshot(function(snap){mistakes=snap.docs.map(data);render();},function(){});
+  db.doc("meta/plan").onSnapshot(function(snap){plan=snap.exists?snap.data():{};render();},function(){});
+}).catch(function(){clearTimeout(timer);status("Could not load words.");});
+claude.use("tts").then(function(t){tts=t;if(t)render();}).catch(function(){});
+claude.use("downloads").then(function(d){dl=d;if(d)render();}).catch(function(){});
+})();
+</script>
+</body>
+</html>
