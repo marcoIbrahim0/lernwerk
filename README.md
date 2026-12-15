@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/logo.svg" alt="Lernwerk" width="360"></p>
 
-<p align="center"><b>A Claude skill that gives your German practice a memory.</b><br>It keeps your words, grammar topics, phrases, mistakes and Goethe exam-part scores in a database, so each chat starts with what is due and ends by saving everything in one write, instead of starting from scratch.<br>A small page lets you practice the same data on your own: five exercises, spaced repetition and an exam estimate. Works at any level.</p>
+<p align="center"><b>A Claude skill that gives your German practice a memory. It keeps your words, grammar topics, phrases, mistakes and Goethe exam-part scores in a database, so each chat starts with what is due and ends by saving everything in one write, instead of starting from scratch. A small page lets you practice the same data on your own: five exercises, spaced repetition and an exam estimate. Works at any level.
 
 <p align="center"><img src="assets/screenshots/practice-home.png" alt="Practice tab with exercise, focus and size filters" width="560"></p>
 
