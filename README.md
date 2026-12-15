@@ -33,30 +33,15 @@ The page is the optional side of the project, for when you want to practice by y
 
 ## Get started
 
-### Option 1: try the demo (2 minutes, no account)
+The skill is the main way to use Lernwerk. It tells your AI model how to run a session against your Lernwerk database. The page is optional.
 
-1. Download or clone this repository: `git clone https://github.com/marcoIbrahim0/lernwerk.git`
-2. Open `demo/index.html` in your browser.
-3. Practice, add words and filter them. Progress is saved in that browser only. The Reset button at the bottom clears it.
+1. **Install the skill.** In Claude, download [`skill/lernwerk-tutor.skill`](skill/lernwerk-tutor.skill) and add it under Settings > Capabilities > Skills. For other AI models, paste [`skill/lernwerk-tutor/SKILL.md`](skill/lernwerk-tutor/SKILL.md) into the system prompt or custom instructions.
+2. **Create your database.** In a Claude chat, ask: "Publish `app/index.html` from this repo as an artifact with the db, downloads and tts capabilities." Then ask it to load `data/meta/guide.json`, `data/meta/ref.json` and `data/meta/exam.json` into the documents `meta/guide`, `meta/ref` and `meta/exam`, and `data/seed.json` into the collections. Replace the sample words with your own, or add them in the page.
+3. **Tell it about your exam.** Say the exam, level and date in chat and the tutor fills in `meta/plan`, or enter them under **Skills > Your exam** in the page.
+4. **Start a session.** Say: "Use the lernwerk-tutor skill and drill what is due." When you finish, say "Fertig" and the tutor saves everything in one write.
+5. **Optional: practice on your own.** Open the artifact on your phone or desktop. Words you add there with only the German word are completed by your tutor the next time it opens your list (turn off the "I'll enter the details myself" switch when adding).
 
-To host the demo, open the repository on GitHub, go to **Settings > Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then open `https://marcoIbrahim0.github.io/lernwerk/demo/`.
-
-### Option 2: use it with Claude (data shared with your tutor chat)
-
-`app/index.html` is the same page for a Claude artifact. It stores data in the artifact's database, so any Claude chat that can use your artifact tools can read and write the same words from any device.
-
-1. In a Claude chat, ask: "Publish `app/index.html` from this repo as an artifact with the db, downloads and tts capabilities." Attach the file or paste its contents.
-2. Ask Claude to load `data/meta/guide.json`, `data/meta/ref.json` and `data/meta/exam.json` into the documents `meta/guide`, `meta/ref` and `meta/exam`, and `data/seed.json` into the collections. Replace the sample words with your own, or add them in the page.
-3. Open the artifact, go to **Skills > Add exam details** and enter your exam (or tell the tutor and it fills in `meta/plan` for you).
-4. Start a tutoring chat and say: "Read meta/guide and meta/plan, then drill what is due." When you finish, say "Fertig" and the tutor saves everything in one write.
-5. Practice on your phone in the page, and let the tutor complete any word you added with only the German word (turn off the "I'll enter the details myself" switch when adding).
-
-## Use the tutor skill
-
-The folder [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.md) is a ready-made skill that tells an AI model how to run a session: read `meta/guide` and `meta/plan`, drill what is due, add words you ask about, and save once at the end. It is a single `SKILL.md`, and [`skill/lernwerk-tutor.skill`](skill/lernwerk-tutor.skill) is the same skill zipped for upload.
-
-- **Claude:** download `lernwerk-tutor.skill` and add it under Settings > Capabilities > Skills (or copy the folder into your skills directory). Your Claude chat also needs access to your Lernwerk artifact so it can read and write the database.
-- **Other AI models:** paste `SKILL.md` into the model's system prompt or custom instructions. The model needs tools that can read, query and write the documents described in [docs/SPEC.md](docs/SPEC.md). The data is plain documents, so you can keep them in any store your agent can reach.
+Other models need tools that can read, query and write the documents described in [docs/SPEC.md](docs/SPEC.md). The data is plain documents, so you can keep them in any store your agent can reach.
 
 ## Built to be cheap for agents
 
@@ -78,7 +63,7 @@ The exam estimate averages your scored exercises per part. Its default weights f
 
 ```
 app/index.html        the page for a Claude artifact
-demo/index.html       generated standalone build (localStorage)
+demo/index.html       development build for tests and screenshots (not a user option)
 demo/adapter.js       browser-storage stand-in for the artifact runtime
 data/seed.json        sample starter data (generic grammar and phrases)
 data/meta/            compact agent documents: guide (read every session), ref, exam
@@ -87,7 +72,7 @@ scripts/build_demo.py rebuilds demo/index.html from app/ plus the adapter
 assets/               logo, social preview, screenshots
 ```
 
-To rebuild the demo after editing `app/index.html`:
+To rebuild the development build after editing `app/index.html`:
 
 ```
 python3 scripts/build_demo.py
