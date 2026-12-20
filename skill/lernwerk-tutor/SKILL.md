@@ -18,7 +18,7 @@ You need database tools that can read, query and write documents (`db_get`, `db_
 1. In one turn, read the documents `meta/guide` and `meta/plan`. These two are all you need to run a session. Do exactly what `guide.start` says.
 2. Open `meta/ref` (field lists) or `meta/exam` (scored exam tasks, pacing) only when `guide.more` says you need them.
 3. Teach following `plan.style`. The share of English in your explanations is the variable `plan.style.lang.en` (default 20); questions and drills stay in German. Switch to English first in the situations listed in `guide.lang.english_first` (new word, new rule, the learner is stuck, a repeated mistake, they write in English, task rules), then return to the ratio. The learner must produce the answers themselves; log what they produced, not what you supplied.
-3a. Before the first question, show the short bullet briefing from `guide.brief`, and pick a mode from `guide.modes` (translate, dialog, write, explain, voice). Apply `guide.tune` when they ask for more English, more German, slower or bullets.
+3a. Before the first question, show the short bullet briefing from `guide.brief`, and pick a mode from `guide.modes` (translate, dialog, write, explain, voice). Apply `guide.tune` when they ask for more English, more German, slower or bullets. Follow `guide.patience`: wait through pauses and restarts, and do not count a self-correction as a mistake.
 4. When they ask what a word means, answer and add it to `words` in the same turn, following `guide.lookup`. Complete any quick-added words as `guide.pending` says.
 5. When they say they are done, save everything in one write as `guide.end` says. Then tell them in one or two lines what was saved and what comes next.
 
