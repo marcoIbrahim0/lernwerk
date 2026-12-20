@@ -11,7 +11,9 @@ Lernwerk is a skill first: [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.m
 - It reads what is due and drills it in conversation: words, grammar, phrases, speaking topics and exam parts.
 - It writes everything back in one batch: scores, review dates, mistakes and exam results, so the next chat knows exactly where you are.
 - It adds every word you ask about, completes words you added with only the German word, and fixes typos.
-- It costs few tokens: about 700 tokens of instructions per session, and it queries only what is due.
+- It opens with a short bullet briefing of what you will practice, then runs the mode you choose: translate, dialog (role-play a friend on WhatsApp), write (Goethe-style task), explain or voice.
+- It follows a language ratio you can change at any time: `plan.style.lang.en` is the share of English in explanations (default 20). English leads automatically for new words and rules, when you are stuck, after a repeated mistake and for task rules. Say "more English" or "more German" to move it by 10.
+- It costs few tokens: about 1,300 tokens of instructions per session, and it queries only what is due.
 
 ## Extras for you
 
@@ -45,19 +47,20 @@ Other models need tools that can read, query and write the documents described i
 
 ## Built to be cheap for agents
 
-A tutor needs about 700 tokens of instructions (`meta/guide`) plus `meta/plan` to run a session. Field lists and exam rules live in two separate small documents that are opened only when needed. The start recipe queries only what is due, with limits, and the end recipe is one batched write. See [docs/SPEC.md](docs/SPEC.md).
+A tutor needs about 1,300 tokens of instructions (`meta/guide`) plus `meta/plan` to run a session. Field lists and exam rules live in two separate small documents that are opened only when needed. The start recipe queries only what is due, with limits, and the end recipe is one batched write. See [docs/SPEC.md](docs/SPEC.md).
 
 ## How scoring works
 
 Each answer is stored as a symbol: `✓` correct, `~` correct with a hint, `✗` wrong. The last six answers make the score, with newer answers weighing more:
 
 ```
-score = round(100 * (sum(i * r_i) + 1) / (sum(i) + 2))     i = 1..6, oldest first
+w_i = 1.5^(i-1)                                              i = 1..6, oldest first
+score = round(100 * (sum(w_i * r_i) + 0.75) / (sum(w_i) + 1.5))
 ```
 
-The review interval doubles after `✓` (up to 60 days), stays after `~` and resets to one day after `✗`. An item with a score of at least 85, five tries and three correct answers in a row counts as mastered. The full rules are in [docs/SPEC.md](docs/SPEC.md).
+The 0.75 and 1.5 are a prior of one half, so a single answer cannot swing a new item to 0 or 100. After `✓` the review interval grows with the new score (a strong item grows faster) and a late right answer earns extra credit, up to 60 days. `~` shortens it a little and `✗` resets it to one day. The page also shows a forgetting curve, which is never stored. An item with a score of at least 85, five tries and three correct answers in a row counts as mastered. The full rules are in [docs/SPEC.md](docs/SPEC.md).
 
-The exam estimate averages your scored exercises per part. Its default weights follow the Goethe-Zertifikat A2 layout (75 written, 25 oral, pass at 60). The equal split across the written parts is an approximation, and other exams differ, so change `weights` in `meta/plan` to match yours. It is a rough guide, not an official result.
+The exam estimate averages your scored exercises per part. Its default weights follow the Goethe-Zertifikat A2 layout (Lesen, Hören, Schreiben and Sprechen 25 points each, pass at 60 in total with at least 45 written and 15 oral). Schreiben and Sprechen are scored with letters A to E per criterion. Other exams differ, so change `weights` in `meta/plan` to match yours. It is a rough guide, not an official result.
 
 ## Repository layout
 

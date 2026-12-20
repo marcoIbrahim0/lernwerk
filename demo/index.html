@@ -1393,6 +1393,19 @@ details.note summary{cursor:pointer}
    "written": 0.75,
    "oral": 0.25,
    "pass": 60
+  },
+  "style": {
+   "corrections": "After each of his answers give the corrected full sentence, then explain each mistake: what was wrong, the rule behind it and why, in 1-3 simple sentences, with one short example if it helps. Then continue. Never just correct.",
+   "explain": "Explanations follow style.lang and the english_first cases in meta/guide.lang. 1-3 simple sentences.",
+   "format": "Bullets for anything he must see while speaking; one bullet per mistake; no tables in voice calls.",
+   "lang": {
+    "de": 80,
+    "en": 20
+   },
+   "lang_rule": "lang.en = share of English in explanations (default 20). Questions, drills and praise stay German. English leads in the cases of meta/guide.lang.english_first (new word, new rule, stuck, repeated error, he writes English, task rules), then back to the ratio.",
+   "level": "",
+   "mixed_rounds": "No noun hints in mixed article and grammar rounds; he supplies the full sentence",
+   "review": "When reviewing his German (his answers, a session wrap-up or a scored text): explanations follow style.lang. For every mistake say what was wrong, the rule and why, then give the corrected sentence. Group repeated mistakes and name the pattern."
   }
  }
 };</script>
@@ -1522,9 +1535,12 @@ function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate
 function today(){return iso(new Date());}
 function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d);}
 function daysBetween(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);}
-function score(h){h=(h||"").slice(-6);var n=0,s=0,i;for(i=0;i<h.length;i++){n+=(i+1)*(VAL[h[i]]||0);s+=i+1;}return Math.round(100*(n+1)/(s+2));}
-function nextIv(iv,r){iv=iv||0;if(r==="✓")return Math.min(60,Math.max(1,iv)*2);if(r==="~")return Math.max(1,iv);return 1;}
-function sc(e){return score(e.h);}
+function score(h){h=(h||"").slice(-6);var n=0,s=0,w=1,i;for(i=0;i<h.length;i++){n+=w*(VAL[h[i]]||0);s+=w;w*=1.5;}return Math.round(100*(n+0.75)/(s+1.5));}
+function retain(e){var t=e.last?daysBetween(e.last,today()):0;return t>0?1/(1+t/(9*Math.max(1,e.iv||1))):1;}
+function nextIv(e,r,sc){var iv=e.iv||0,late=e.due?Math.max(0,daysBetween(e.due,today())):0;
+  if(r==="✓"){var base=Math.max(1,iv)+Math.min(late/2,Math.max(1,iv)/2);return Math.min(60,Math.max(Math.max(1,iv)+1,Math.round(base*(1.3+0.7*sc/100))));}
+  if(r==="~")return Math.max(1,Math.round(iv*0.8));return 1;}
+function sc(e){return Math.round(score(e.h)*retain(e));}
 function isDue(e){return !e.todo&&(e.due||"")<=today();}
 function el(tag,props){var x=document.createElement(tag),k,i,c;
   if(props){for(k in props){if(k==="class")x.className=props[k];else if(k==="text")x.textContent=props[k];else if(k.slice(0,2)==="on")x.addEventListener(k.slice(2),props[k]);else x.setAttribute(k,props[k]);}}
@@ -1544,7 +1560,7 @@ function save(path,obj,kind){
   return (kind==="set"?r.set(obj):r.update(obj)).catch(function(){status("Could not save. Check your connection and try again.");throw 0;});
 }
 function record(e,r,tags){
-  var h=((e.h||"")+r).slice(-6),iv=nextIv(e.iv,r),t=today(),up={h:h,n:(e.n||0)+1,last:t,score:score(h),iv:iv,due:addDays(t,iv)};
+  var h=((e.h||"")+r).slice(-6),sco=score(h),iv=nextIv(e,r,sco),t=today(),up={h:h,n:(e.n||0)+1,last:t,score:sco,iv:iv,due:addDays(t,iv)};
   var miss=[];
   if(r==="✗")miss=tags.slice();
   if(P.pick!==null&&e.art){up.ah=((e.ah||"")+(P.pick===e.art?"✓":"✗")).slice(-6);if(P.pick!==e.art&&miss.indexOf("gender")<0&&r==="✗")miss.push("gender");}
