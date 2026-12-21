@@ -16,7 +16,7 @@ The contract between the page, the learner and any AI tutor. The agent-facing te
 - Write once per session: one `db_write` batch of 50 operations or fewer.
 - Keep `last.sum` and `last.next` under 200 characters. They are what the next chat reads first.
 
-## Tutor features (`meta/guide` v10)
+## Tutor features (`meta/guide` v11)
 
 | Key | What the tutor does |
 |---|---|
@@ -29,6 +29,7 @@ The contract between the page, the learner and any AI tutor. The agent-facing te
 | `add` | "Add X to the word list": new unscored `words` doc in the same turn. |
 | `tune` | Pace, German/English ratio or format change at once ("more English" = `lang.en` +10, "more German" = -10). Saved to `meta/plan.style` only if he says always. |
 | `material` | Course books (e.g. Netzwerk neu, Arena): on the first run, if `meta/plan.material` is missing, the tutor asks once where to read them from and saves the answer (`asked`, `books.<id>.{name,at,files}`). Later chats use it without asking. Free practice (essays, dialogs, writing, speaking) picks items from the books when possible. Answers come from the key, listening text from the transcripts, scanned PDFs are read as images. |
+| `wordprep` | Writing task with target words: first drill their meanings, max 3 rounds. Round 1 he gives the meaning, round 2 EN to DE (nouns with article), round 3 his own sentence. Each round only the words he still misses; stop early when all are right. Every answer is scored as usual. After round 3 the tutor shows any missed meanings and starts the writing. |
 | `patience` | Waits through pauses, "um" and restarts and never interrupts. A self-correction is not a mistake: only the final version is scored and logged. |
 | `lang` | The language ratio variable and the English-first situations (see below). |
 | `save` | "Update Lernwerk" mid-session runs `end` now, then the session goes on. |
