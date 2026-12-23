@@ -16,11 +16,12 @@ The contract between the page, the learner and any AI tutor. The agent-facing te
 - Write once per session: one `db_write` batch of 50 operations or fewer.
 - Keep `last.sum` and `last.next` under 200 characters. They are what the next chat reads first.
 
-## Tutor features (`meta/guide` v11)
+## Tutor features (`meta/guide` v12)
 
 | Key | What the tutor does |
 |---|---|
 | `brief` | After the start queries and before the first question, shows short bullets: Words, Grammar, Old mistakes, Final task. No tables. |
+| `length` | Long, connected sentences (2-3 target items) come first. Short ones are the fallback when the learner struggles; after 2 correct short ones it returns to long. |
 | `modes.translate` | EN to DE, one sentence at a time. The default. |
 | `modes.dialog` | Role-plays a friend (any name, e.g. Anna) in WhatsApp style. One question per turn that needs a target item. After each message: corrected sentence, one bullet per mistake, then the friend's next message. |
 | `modes.write` | Goethe-style task: 30 to 40 words, 3 points, 1 required item, greeting and closing. He writes alone, review after. Scored tasks: `meta/exam`. |

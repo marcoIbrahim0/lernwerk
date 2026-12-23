@@ -15,6 +15,7 @@ Lernwerk is a skill first: [`skill/lernwerk-tutor`](skill/lernwerk-tutor/SKILL.m
 - It follows a language ratio you can change at any time: `plan.style.lang.en` is the share of English in explanations (default 20). English leads automatically for new words and rules, when you are stuck, after a repeated mistake and for task rules. Say "more English" or "more German" to move it by 10.
 - It waits through your pauses and restarts, and does not count a self-correction as a mistake.
 - On the first run it asks where your course books are (for example Netzwerk neu or Arena), saves the answer in `plan.material`, and uses them for free practice in later chats.
+- It practices with long, connected sentences first and switches to short ones only while the long ones are too hard.
 - When a writing task comes with target words, it first drills their meanings until you know them, in at most 3 rounds (meaning, EN to DE, your own sentence), and only then starts the writing.
 - It costs few tokens: about 1,300 tokens of instructions per session, and it queries only what is due.
 
